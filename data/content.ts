@@ -1,11 +1,55 @@
-import { SiteContent } from "@/types";
+import { NavigationItem, SiteContent } from "@/types";
+
+export const navigationLinks: NavigationItem[] = [
+  { name: "HOME", href: "/" },
+  { name: "PROJECTS", href: "/projects" },
+  { name: "JOURNAL", href: "/journal" },
+  { name: "CONTACT", href: "/contact" },
+];
+
+export const uiContent = {
+  intro: {
+    skip: "Lewati intro",
+    skipLabel: "Lewati animasi pembuka",
+  },
+  navigation: {
+    label: "Navigasi utama",
+    open: "Buka menu navigasi",
+    close: "Tutup menu navigasi",
+    skip: "Langsung ke konten",
+    backToTop: "Kembali ke atas",
+  },
+  carousel: {
+    label: "Proyek unggulan",
+    previous: "Proyek sebelumnya",
+    next: "Proyek berikutnya",
+    hint: "Geser kartu atau gunakan tombol panah",
+  },
+  projects: {
+    search: "Cari proyek",
+    placeholder: "Cari nama, teknologi, atau kategori...",
+    reset: "Reset pencarian & filter",
+    empty: "Belum ada proyek yang cocok.",
+    count: "proyek ditampilkan",
+    filters: "Filter kategori proyek",
+  },
+  contact: {
+    copy: "Salin alamat email",
+    copied: "Email berhasil disalin",
+    copyError: "Belum bisa menyalin. Pilih alamat email untuk menyalin manual.",
+    missingKey: "Form belum dikonfigurasi. Silakan hubungi melalui alamat email di samping.",
+    failed: "Gagal mengirim pesan. Silakan coba lagi.",
+    networkError: "Koneksi gagal atau waktu habis. Periksa jaringanmu lalu coba kembali.",
+    whitespace: "Nama dan pesan tidak boleh hanya berisi spasi.",
+  },
+};
 
 export const siteContent: SiteContent = {
   profile: {
     name: "Rizqy Naufal Pradana",
     fullNameWithTitle: "Rizqy Naufal Pradana",
-    role: "Software & Network Engineer | AI-Assisted Engineering",
-    headline: "Software & Network Engineer | Google Student Ambassador '26",
+    role: "Software & Network Engineer | Google Student Ambassador 2026",
+    headline: "Software & Network Engineer | Google Student Ambassador 2026",
     bio: "Mahasiswa penerima beasiswa Informatika di UMBY yang berfokus pada arsitektur jaringan komputer, pengembangan perangkat lunak, dan AI-assisted engineering. Berawal dari SMK TKJ dan pengalaman magang IT di RSUD Wonosari, kini aktif sebagai Asisten Praktikum Jaringan Komputer (MikroTik & Packet Tracer) sekaligus periset AIoT berbasis MobileNetV3—memadukan ketelitian logika sistem dengan kepekaan menulis lirik dan fotografi jalanan berestetika retro.",
     location: "Yogyakarta, Indonesia",
     email: "riskinew301@gmail.com",
@@ -72,6 +116,28 @@ export const siteContent: SiteContent = {
       year: "2026",
       category: "other",
       credentialUrl: "https://drive.google.com/file/d/14xItd_OMgkwSYiAZdcqYdzjmniMKWy8h/view",
+      imageUrl: "/certificates/google-student-ambassador-2026.webp",
+      logoUrl: "/certificates/logos/google-student-ambassador-transparent.webp",
+    },
+    {
+      id: "cert-qlz9ndwo9z5d",
+      title: "Spec-Driven Development dengan Kiro",
+      issuer: "Dicoding Indonesia",
+      year: "2026",
+      category: "software",
+      credentialUrl: "https://www.dicoding.com/certificates/QLZ9NDWO9Z5D",
+      imageUrl: "/certificates/spec-driven-development-kiro.webp",
+      logoUrl: "/certificates/logos/dicoding-clean-v2-transparent.webp",
+    },
+    {
+      id: "cert-l4pq91102po1",
+      title: "Akselerasi Karier dan Produktivitas dengan Gemini",
+      issuer: "Dicoding Indonesia",
+      year: "2026",
+      category: "ai",
+      credentialUrl: "https://www.dicoding.com/certificates/L4PQ91102PO1",
+      imageUrl: "/certificates/gemini-career-productivity.webp",
+      logoUrl: "/certificates/logos/dicoding-clean-v2-transparent.webp",
     },
     {
       id: "cert-kpn-2026",
@@ -80,6 +146,8 @@ export const siteContent: SiteContent = {
       year: "2026",
       category: "other",
       credentialUrl: "https://drive.google.com/file/d/1Zi4RARxO3r8ON_gxWa0331pF60TLFAmf/view?usp=sharing",
+      imageUrl: "/certificates/konferensi-pemuda-nasional.webp",
+      logoUrl: "/certificates/logos/arah-pemuda-indonesia-transparent.webp",
     },
     {
       id: "cert-pkl-rsud",
@@ -88,42 +156,8 @@ export const siteContent: SiteContent = {
       year: "2023",
       category: "networking",
       credentialUrl: "https://drive.google.com/file/d/1YSRzOXET-3tOzvIvb_IeT2152PoQxft8/view?usp=sharing",
-    },
-    {
-      id: "cert-mtcna",
-      title: "MikroTik Certified Network Associate (MTCNA)",
-      issuer: "MikroTik RouterOS",
-      year: "2023",
-      category: "networking",
-      credentialUrl: "#",
-      imageUrl: "/certificates/mtcna.png",
-    },
-    {
-      id: "cert-ccna",
-      title: "Cisco Networking Fundamentals",
-      issuer: "Cisco Networking Academy",
-      year: "2023",
-      category: "networking",
-      credentialUrl: "#",
-      imageUrl: "/certificates/cisco.png",
-    },
-    {
-      id: "cert-oracle-plsql",
-      title: "Oracle PL/SQL & Java Programming Professional",
-      issuer: "Oracle Academy / UMBY",
-      year: "2024",
-      category: "software",
-      credentialUrl: "#",
-      imageUrl: "/certificates/oracle.png",
-    },
-    {
-      id: "cert-frontend-react",
-      title: "Advanced Frontend Web Development with React & Next.js",
-      issuer: "Dicoding / Kampus Merdeka",
-      year: "2025",
-      category: "software",
-      credentialUrl: "#",
-      imageUrl: "/certificates/react.png",
+      imageUrl: "/certificates/rsud-wonosari-internship.webp",
+      logoUrl: "/certificates/logos/rsud-wonosari-crest-transparent.webp",
     },
   ],
   projects: [

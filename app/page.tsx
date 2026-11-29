@@ -1,4 +1,4 @@
-import { HeroSection } from "@/components/sections/HeroSection";
+import { OpeningHero } from "@/components/sections/OpeningHero";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { MilestonesSection } from "@/components/sections/MilestonesSection";
 import { FeaturedProjectsSection } from "@/components/sections/FeaturedProjectsSection";
@@ -6,7 +6,7 @@ import { FeaturedProjectsSection } from "@/components/sections/FeaturedProjectsS
 export default function HomePage() {
   return (
     <div className="w-full flex flex-col">
-      <HeroSection />
+      <OpeningHero />
       <AboutSection />
       <MilestonesSection />
       <FeaturedProjectsSection />

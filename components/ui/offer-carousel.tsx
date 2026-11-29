@@ -4,41 +4,26 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ArrowRight, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { uiContent } from "@/data/content";
+import { useHydrated } from "@/lib/use-hydrated";
+import type { OfferCardProps, OfferCarouselProps } from "@/types";
+export type { Offer } from "@/types";
 
 // Define the type for a single offer/project card item
-export interface Offer {
-  id: string | number;
-  imageSrc: string;
-  imageAlt: string;
-  imageContain?: boolean;
-  tag: string;
-  title: string;
-  description: string;
-  brandLogoSrc?: string;
-  brandName: string;
-  promoCode?: string;
-  href: string;
-}
-
-// Props for the OfferCard component
-interface OfferCardProps {
-  offer: Offer;
-}
-
 // Individual card — styled to match zinc/neon dark portfolio palette
 const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
   ({ offer }, ref) => (
     <motion.a
       ref={ref}
       href={offer.href}
-      className="relative flex-shrink-0 w-[300px] h-[400px] overflow-hidden group snap-start border border-zinc-800 bg-zinc-900 hover:border-neon transition-colors duration-300"
+      className="relative flex flex-col flex-shrink-0 w-[min(100%,20rem)] overflow-hidden group snap-start rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:p-5 hover:border-neon focus-visible:border-neon transition-colors duration-300"
       whileHover={{ y: -6 }}
       transition={{ type: "spring", stiffness: 300, damping: 22 }}
     >
       {/* Background Image — top half */}
       <div
         className={cn(
-          "relative w-full h-1/2 overflow-hidden",
+          "relative w-full aspect-[16/10] overflow-hidden rounded-2xl",
           offer.imageContain ? "bg-white" : "bg-zinc-800"
         )}
       >
@@ -46,8 +31,11 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
           <img
             src={offer.imageSrc}
             alt={offer.imageAlt}
+            loading="lazy"
+            width={640}
+            height={400}
             className={cn(
-              "absolute inset-0 w-full h-full transition-transform duration-500 group-hover:scale-110 filter grayscale group-hover:grayscale-0",
+              "touch-color absolute inset-0 w-full h-full transition-transform duration-500 group-hover:scale-110 filter grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0",
               offer.imageContain ? "object-contain p-5" : "object-cover"
             )}
           />
@@ -66,7 +54,7 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
       </div>
 
       {/* Card Content — bottom half */}
-      <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-zinc-900 px-5 py-4 flex flex-col justify-between border-t border-zinc-800">
+      <div className="min-w-0 flex-1 pt-4 flex flex-col justify-between gap-5">
         <div className="space-y-1.5">
           {/* Tag */}
           <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-neon">
@@ -85,7 +73,7 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
 
         {/* Footer */}
         <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
-          <div className="flex items-center gap-2">
+           <div className="flex min-w-0 items-center gap-2">
             {offer.brandLogoSrc ? (
               <img
                 src={offer.brandLogoSrc}
@@ -97,7 +85,7 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
                 <Tag className="w-3 h-3 text-neon" />
               </span>
             )}
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-mono font-semibold text-zinc-200">
                 {offer.brandName}
               </p>
@@ -110,7 +98,7 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
           </div>
 
           {/* Arrow button */}
-          <div className="w-7 h-7 border border-zinc-700 flex items-center justify-center text-zinc-400 transition-all duration-300 group-hover:border-neon group-hover:text-neon group-hover:rotate-[-45deg]">
+          <div className="w-7 h-7 shrink-0 border border-zinc-700 flex items-center justify-center text-zinc-400 transition-all duration-300 group-hover:border-neon group-hover:text-neon group-hover:rotate-[-45deg]">
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
         </div>
@@ -121,14 +109,36 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
 OfferCard.displayName = "OfferCard";
 
 // Props for the OfferCarousel component
-export interface OfferCarouselProps extends React.HTMLAttributes<HTMLDivElement> {
-  offers: Offer[];
-}
-
 // Main carousel with scroll buttons
 const OfferCarousel = React.forwardRef<HTMLDivElement, OfferCarouselProps>(
-  ({ offers, className, ...props }, ref) => {
+  ({ offers, className }, ref) => {
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+    const hydrated = useHydrated();
+    const [position, setPosition] = React.useState({ index: 0, start: true, end: false });
+
+    React.useEffect(() => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
+      let frame = 0;
+      const update = () => {
+        const max = container.scrollWidth - container.clientWidth;
+        const cards = Array.from(container.children) as HTMLElement[];
+        const index = cards.reduce((nearest, card, i) =>
+          Math.abs(card.offsetLeft - container.scrollLeft) < Math.abs(cards[nearest].offsetLeft - container.scrollLeft) ? i : nearest, 0);
+        setPosition({ index: max > 2 && container.scrollLeft >= max - 2 ? Math.max(0, offers.length - 1) : index,
+          start: container.scrollLeft <= 2, end: container.scrollLeft >= max - 2 });
+      };
+      const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
+      const observer = new ResizeObserver(schedule);
+      observer.observe(container);
+      container.addEventListener("scroll", schedule, { passive: true });
+      schedule();
+      return () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        container.removeEventListener("scroll", schedule);
+      };
+    }, [offers.length]);
 
     const scroll = (direction: "left" | "right") => {
       if (scrollContainerRef.current) {
@@ -144,37 +154,46 @@ const OfferCarousel = React.forwardRef<HTMLDivElement, OfferCarouselProps>(
     return (
       <div
         ref={ref}
-        className={cn("relative w-full group/carousel", className)}
-        {...props}
+        className={cn("relative min-w-0 w-full space-y-4", className)}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={uiContent.carousel.label}
       >
-        {/* Left Scroll Button */}
-        <button
-          onClick={() => scroll("left")}
-          className="absolute top-1/2 -translate-y-1/2 -left-4 z-10 w-9 h-9 border border-zinc-700 bg-zinc-950/80 backdrop-blur-sm flex items-center justify-center text-zinc-400 opacity-0 group-hover/carousel:opacity-100 transition-all duration-300 hover:border-neon hover:text-neon"
-          aria-label="Scroll Left"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-
         {/* Scrollable Container */}
         <div
           ref={scrollContainerRef}
-          className="flex gap-5 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          tabIndex={0}
+          aria-label={uiContent.carousel.hint}
+          onKeyDown={(event) => {
+            if (event.target !== event.currentTarget) return;
+            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+              event.preventDefault();
+              scroll(event.key === "ArrowLeft" ? "left" : "right");
+            }
+          }}
+          className="relative flex items-stretch gap-4 sm:gap-5 overflow-x-auto overscroll-x-contain pt-2 pb-1 px-1 scrollbar-hide snap-x snap-mandatory"
         >
           {offers.map((offer) => (
             <OfferCard key={offer.id} offer={offer} />
           ))}
         </div>
 
-        {/* Right Scroll Button */}
-        <button
-          onClick={() => scroll("right")}
-          className="absolute top-1/2 -translate-y-1/2 -right-4 z-10 w-9 h-9 border border-zinc-700 bg-zinc-950/80 backdrop-blur-sm flex items-center justify-center text-zinc-400 opacity-0 group-hover/carousel:opacity-100 transition-all duration-300 hover:border-neon hover:text-neon"
-          aria-label="Scroll Right"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-mono text-[11px] text-zinc-400">{uiContent.carousel.hint}</p>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs text-zinc-400" aria-live="polite" aria-atomic="true">
+              {offers.length ? position.index + 1 : 0} / {offers.length}
+            </span>
+            <button type="button" disabled={!hydrated || position.start} onClick={() => scroll("left")} aria-label={uiContent.carousel.previous}
+              className="flex size-11 items-center justify-center border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:border-neon hover:text-neon disabled:cursor-not-allowed disabled:opacity-30">
+              <ChevronLeft className="size-5" />
+            </button>
+            <button type="button" disabled={!hydrated || position.end} onClick={() => scroll("right")} aria-label={uiContent.carousel.next}
+              className="flex size-11 items-center justify-center border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:border-neon hover:text-neon disabled:cursor-not-allowed disabled:opacity-30">
+              <ChevronRight className="size-5" />
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -182,4 +201,3 @@ const OfferCarousel = React.forwardRef<HTMLDivElement, OfferCarouselProps>(
 OfferCarousel.displayName = "OfferCarousel";
 
 export { OfferCarousel, OfferCard };
-

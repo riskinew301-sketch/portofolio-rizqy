@@ -2,33 +2,42 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { siteContent } from "@/data/content";
 import { Avatar } from "@/components/ui/Avatar";
 import { ElectricGaze } from "@/components/ui/ElectricGaze";
+import { PixelHeadline } from "@/components/ui/pixel-headline";
+import type { HeroSectionProps } from "@/types";
 
-export const HeroSection: React.FC = () => {
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
+};
+
+export const HeroSection: React.FC<HeroSectionProps> = ({ ready = true }) => {
   return (
-    <section className="relative min-h-[90vh] flex items-center overflow-hidden border-b border-zinc-800 bg-zinc-950">
+    <section className="relative min-h-[calc(100svh-4rem)] flex items-center overflow-hidden border-b border-zinc-800 bg-zinc-950">
       {/* ── Electric Gaze dithered portrait — pinned to right side ── */}
-      <div className="absolute top-0 right-0 h-full w-[70%] md:w-[65%] lg:w-[55%] pointer-events-none">
-        <ElectricGaze imageSrc="/profile.png" />
+      <div aria-hidden="true" className="absolute top-0 right-0 h-full w-full opacity-35 md:w-[65%] md:opacity-70 lg:w-[55%] lg:opacity-100 pointer-events-none">
+        <ElectricGaze imageSrc={siteContent.profile.avatarUrl} />
       </div>
 
       {/* ── Gradient overlay: solid left → transparent right for text readability ── */}
       <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/90 to-transparent pointer-events-none" />
 
       {/* ── Hero Content ── */}
-      <div className="relative z-10 max-w-6xl mx-auto w-full px-6 py-20">
+      <div className="relative z-10 max-w-6xl mx-auto w-full min-w-0 px-4 sm:px-6 py-8 sm:py-12 lg:py-16">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          data-hero-reveal
+          initial="hidden"
+          animate={ready ? "visible" : "hidden"}
+          variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+          transition={{ duration: 0.8, ease: "easeOut", delayChildren: 0.05, staggerChildren: 0.12 }}
           className="max-w-2xl space-y-8"
         >
           {/* Status & Dynamic Avatar Badge */}
-          <div className="flex flex-wrap items-center gap-4">
+          <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-4">
             <Avatar
               src={siteContent.profile.avatarUrl}
               name={siteContent.profile.name}
@@ -36,28 +45,28 @@ export const HeroSection: React.FC = () => {
               size="lg"
               showRoleBadge={true}
             />
-          </div>
+          </motion.div>
 
           {/* Main Headline */}
-          <div className="space-y-4">
-            <h1 className="font-mono text-4xl sm:text-5xl md:text-6xl font-black text-zinc-100 tracking-tight leading-tight">
-              Software & Network Engineer <span className="text-zinc-500">|</span>{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-neon via-neon to-zinc-200">
-                Google Student Ambassador 2026
-              </span>
-            </h1>
-          </div>
+          <motion.div variants={itemVariants} className="space-y-4">
+            <PixelHeadline
+              text={siteContent.profile.headline}
+              accentAfter="|"
+              active={ready}
+              className="font-mono text-4xl sm:text-5xl md:text-6xl font-black text-zinc-100 tracking-tight leading-tight"
+            />
+          </motion.div>
 
           {/* Bio Summary */}
-          <p className="text-base sm:text-lg text-zinc-300 font-sans leading-relaxed">
+          <motion.p variants={itemVariants} className="text-base sm:text-lg text-zinc-300 font-sans leading-relaxed">
             {siteContent.profile.bio}
-          </p>
+          </motion.p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center gap-4 pt-4">
+          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 pt-4">
             <Link
               href="/projects"
-              className="inline-flex items-center gap-2 px-6 py-3.5 bg-neon text-zinc-950 font-mono text-xs font-bold uppercase tracking-widest hover:bg-neon/80 transition-colors sharp-card"
+              className="inline-flex min-h-12 justify-center items-center gap-2 px-6 py-3.5 bg-neon text-zinc-950 font-mono text-xs font-bold uppercase tracking-widest hover:bg-neon/80 transition-colors sharp-card"
             >
               <span>Explore Projects</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -65,23 +74,23 @@ export const HeroSection: React.FC = () => {
 
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3.5 border border-zinc-700 bg-zinc-900/80 backdrop-blur-sm text-zinc-200 font-mono text-xs font-bold uppercase tracking-widest hover:border-neon hover:text-neon transition-colors sharp-card"
+              className="inline-flex min-h-12 justify-center items-center gap-2 px-6 py-3.5 border border-zinc-700 bg-zinc-900/80 backdrop-blur-sm text-zinc-200 font-mono text-xs font-bold uppercase tracking-widest hover:border-neon hover:text-neon transition-colors sharp-card"
             >
               <span>Get In Touch</span>
             </Link>
 
             <Link
               href="/journal"
-              className="inline-flex items-center gap-2 px-5 py-3.5 text-zinc-400 font-mono text-xs uppercase tracking-widest hover:text-zinc-100 transition-colors"
+              className="inline-flex min-h-12 justify-center items-center gap-2 px-5 py-3.5 text-zinc-400 font-mono text-xs uppercase tracking-widest hover:text-zinc-100 transition-colors"
             >
               <span>Read Technical Journal →</span>
             </Link>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
 
       {/* Streetwear / Cyber Aesthetic Corner Grid Indicator */}
-      <div className="absolute bottom-6 right-6 hidden md:flex items-center gap-4 font-mono text-[10px] text-zinc-500 uppercase tracking-widest pointer-events-none z-10">
+      <div className="absolute bottom-4 right-6 hidden lg:flex items-center gap-4 font-mono text-[10px] text-zinc-500 uppercase tracking-widest pointer-events-none z-10">
         <span>EST. 2026 // UMBY INFORMATICS</span>
         <span>•</span>
         <span>NETWORKING TO SOFTWARE</span>

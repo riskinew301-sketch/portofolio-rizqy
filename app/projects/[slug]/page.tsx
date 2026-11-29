@@ -8,9 +8,7 @@ import {
   Users,
   Code,
   CheckCircle2,
-  FolderGit2,
   Layers,
-  Award,
 } from "lucide-react";
 import { GithubIcon } from "@/components/ui/BrandIcons";
 import { siteContent } from "@/data/content";
@@ -46,7 +44,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
       : null;
 
   return (
-    <div className="w-full min-h-screen py-24 px-6 bg-zinc-950 text-zinc-100">
+    <div className="w-full min-h-screen py-12 sm:py-16 lg:py-24 px-4 sm:px-6 bg-zinc-950 text-zinc-100">
       <div className="max-w-4xl mx-auto space-y-16">
         {/* ── Top Bar: Back Button & Category Badge ── */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
@@ -82,7 +80,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-neon text-zinc-950 font-mono text-xs font-bold uppercase tracking-widest hover:bg-neon/80 transition-colors sharp-card shadow-[0_0_20px_rgba(0,255,0,0.2)]"
+                className="inline-flex min-h-12 w-full sm:w-auto justify-center items-center gap-2 px-5 sm:px-6 py-3.5 bg-neon text-zinc-950 font-mono text-xs font-bold uppercase tracking-widest hover:bg-neon/80 transition-colors sharp-card"
               >
                 <span>Live Website / Demo</span>
                 <ExternalLink className="w-4 h-4" />
@@ -93,7 +91,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 border border-zinc-700 bg-zinc-900 text-zinc-200 font-mono text-xs font-bold uppercase tracking-widest hover:border-neon hover:text-neon transition-colors sharp-card"
+                className="inline-flex min-h-12 w-full sm:w-auto justify-center items-center gap-2 px-5 sm:px-6 py-3.5 border border-zinc-700 bg-zinc-900 text-zinc-200 font-mono text-xs font-bold uppercase tracking-widest hover:border-neon hover:text-neon transition-colors sharp-card"
               >
                 <span>GitHub Repository</span>
                 <GithubIcon className="w-4 h-4" />
@@ -108,7 +106,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
             <Layers className="w-4 h-4 text-neon" />
             <span>ARCHITECTURAL OVERVIEW &amp; PROBLEM STATEMENT</span>
           </div>
-          <div className="p-8 border border-zinc-800 bg-zinc-900/40 space-y-4 text-zinc-300 leading-relaxed sharp-card font-sans text-base sm:text-lg">
+          <div className="p-5 sm:p-8 border border-zinc-800 bg-zinc-900/40 space-y-4 text-zinc-300 leading-relaxed sharp-card font-sans text-base sm:text-lg">
             {project.fullDescription.split("\n\n").map((para, i) => (
               <p key={i} className="whitespace-pre-line leading-relaxed">
                 {para}
@@ -123,11 +121,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
             <Code className="w-4 h-4 text-neon" />
             <span>TECHNOLOGY STACK &amp; FRAMEWORKS</span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {project.techStack.map((tech, idx) => (
               <div
                 key={idx}
-                className="flex items-center gap-2.5 p-3.5 bg-zinc-900/60 border border-zinc-800 font-mono text-xs text-zinc-200 hover:border-neon transition-colors sharp-card"
+                className="flex min-w-0 items-center gap-2.5 p-3.5 bg-zinc-900/60 border border-zinc-800 font-mono text-xs text-zinc-200 hover:border-neon transition-colors sharp-card"
               >
                 <CheckCircle2 className="w-4 h-4 text-neon shrink-0" />
                 <span className="font-bold">{tech}</span>
@@ -156,7 +154,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                   className="p-5 border border-zinc-800 bg-zinc-900/50 flex flex-col justify-between hover:border-neon/80 transition-all sharp-card group"
                 >
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap gap-2 items-center justify-between">
                       <span className="font-mono text-[10px] uppercase tracking-widest text-neon font-bold">
                         {collaborator.role}
                       </span>
@@ -196,7 +194,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
               </div>
             </Link>
           ) : (
-            <div className="flex-1" />
+            <div className="hidden sm:block flex-1" />
           )}
 
           {nextProject ? (
@@ -213,7 +211,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
               </div>
             </Link>
           ) : (
-            <div className="flex-1" />
+            <div className="hidden sm:block flex-1" />
           )}
         </div>
       </div>

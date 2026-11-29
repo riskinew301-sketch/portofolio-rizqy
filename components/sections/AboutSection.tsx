@@ -5,7 +5,7 @@ import { Network, Code2, ArrowRight } from "lucide-react";
 
 export const AboutSection: React.FC = () => {
   return (
-    <section className="w-full border-b border-zinc-800 bg-zinc-950 py-24 px-6 relative overflow-hidden">
+    <section className="w-full border-b border-zinc-800 bg-zinc-950 py-14 sm:py-20 lg:py-24 px-4 sm:px-6 relative overflow-hidden">
       {/* Background Subtle Grain & Geometric Lines */}
       <div className="absolute inset-0 bg-grainy opacity-30 pointer-events-none" />
 
@@ -18,7 +18,7 @@ export const AboutSection: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Main Narrative Column */}
-          <div className="lg:col-span-7 space-y-6 text-zinc-300 leading-relaxed font-sans text-base sm:text-lg">
+          <div className="min-w-0 lg:col-span-7 space-y-6 text-zinc-300 leading-relaxed font-sans text-base sm:text-lg">
             <p>
               Perjalanan teknis saya berawal dari pendidikan kejuruan{" "}
               <span className="text-zinc-100 font-semibold">Teknik Komputer dan Jaringan (SMK TKJ)</span>,
@@ -54,13 +54,13 @@ export const AboutSection: React.FC = () => {
           </div>
 
           {/* Tech Evolution Bridge Timeline Cards */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="min-w-0 lg:col-span-5 space-y-4">
             <div className="p-6 border border-zinc-800 bg-zinc-900/50 sharp-card hover:border-zinc-700 transition-colors">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between gap-3 mb-3">
                 <span className="font-mono text-xs font-bold uppercase text-zinc-400">
                   PHASE 1 // NETWORK &amp; INFRASTRUCTURE
                 </span>
-                <Network className="w-5 h-5 text-zinc-400" />
+                <Network className="w-5 h-5 shrink-0 text-zinc-400" />
               </div>
               <h3 className="font-mono text-lg font-bold text-zinc-100 mb-2">
                 SMK TKJ, RSUD Wonosari &amp; Aslab UMBY
@@ -85,11 +85,11 @@ export const AboutSection: React.FC = () => {
             </div>
 
             <div className="p-6 border border-neon/50 bg-zinc-900/80 sharp-card">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between gap-3 mb-3">
                 <span className="font-mono text-xs font-bold uppercase text-neon">
                   PHASE 2 // SOFTWARE &amp; AI ENGINEERING
                 </span>
-                <Code2 className="w-5 h-5 text-neon" />
+                <Code2 className="w-5 h-5 shrink-0 text-neon" />
               </div>
               <h3 className="font-mono text-lg font-bold text-zinc-100 mb-2">
                 Informatika UMBY — Fullstack &amp; AIoT

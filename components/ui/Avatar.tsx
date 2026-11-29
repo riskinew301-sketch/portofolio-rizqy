@@ -37,9 +37,9 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   return (
-    <div className={`relative inline-flex items-center gap-3 ${className}`}>
+    <div className={`relative inline-flex min-w-0 max-w-full items-center gap-3 ${className}`}>
       <div
-        className={`relative overflow-hidden border border-zinc-800 bg-zinc-900 flex items-center justify-center transition-all duration-300 group-hover:border-neon ${sizeClasses[size]}`}
+        className={`relative shrink-0 overflow-hidden border border-zinc-800 bg-zinc-900 flex items-center justify-center transition-all duration-300 group-hover:border-neon ${sizeClasses[size]}`}
       >
         {src && !imageError ? (
           <Image
@@ -47,6 +47,7 @@ export const Avatar: React.FC<AvatarProps> = ({
             alt={name}
             fill
             sizes="128px"
+            loading="eager"
             className="object-cover contrast-125 brightness-95"
             onError={() => setImageError(true)}
           />
@@ -71,12 +72,12 @@ export const Avatar: React.FC<AvatarProps> = ({
       </div>
 
       {showRoleBadge && role && (
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col items-start">
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-100">
             {name}
           </span>
           <span
-            className={`inline-block text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 mt-0.5 border ${getDynamicBadgeColor()}`}
+            className={`inline-block max-w-full text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 mt-0.5 border ${getDynamicBadgeColor()}`}
           >
             {role}
           </span>

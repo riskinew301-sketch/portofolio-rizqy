@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Radio, Terminal, Music2, Mail } from "lucide-react";
+import { Radio, Mail } from "lucide-react";
 import {
   GithubIcon,
   LinkedinIcon,
@@ -86,7 +86,7 @@ export const Footer: React.FC = () => {
       if (DISCORD_ID) {
         const res = await fetch(
           `https://api.lanyard.rest/v1/users/${DISCORD_ID}`,
-          { cache: "no-store" }
+          { cache: "no-store", signal: AbortSignal.timeout(8000) }
         );
         if (res.ok) {
           const json: LanyardResponse = await res.json();
@@ -127,7 +127,7 @@ export const Footer: React.FC = () => {
         } catch {}
 
         if (!hasLocalCache) {
-          const recentRes = await fetch("/api/spotify", { cache: "no-store" });
+          const recentRes = await fetch("/api/spotify", { cache: "no-store", signal: AbortSignal.timeout(8000) });
           if (recentRes.ok) {
             const recentJson = await recentRes.json();
             setRecentTrack(recentJson);
@@ -143,15 +143,15 @@ export const Footer: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchLanyard();
+    const initial = window.setTimeout(() => { void fetchLanyard(); }, 0);
     const interval = setInterval(fetchLanyard, 15000); // Poll every 15s
-    return () => clearInterval(interval);
+    return () => { window.clearTimeout(initial); clearInterval(interval); };
   }, [fetchLanyard]);
 
   const isPlaying = spotifyData !== null;
 
   return (
-    <footer className="w-full border-t-2 border-zinc-800 bg-zinc-950 text-zinc-400 py-12 px-6 bg-grainy">
+    <footer className="w-full border-t-2 border-zinc-800 bg-zinc-950 text-zinc-400 py-10 sm:py-12 px-4 sm:px-6 bg-grainy">
       {/* Inject equalizer keyframes */}
       <style>{equalizerKeyframes}</style>
 
@@ -159,7 +159,7 @@ export const Footer: React.FC = () => {
         {/* ── TOP FOOTER ROW: Identity & Spotify Mini Player ── */}
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-10 border-b border-zinc-800">
           {/* Identity */}
-          <div className="space-y-1">
+          <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon font-bold">
               <span>SYSTEM ARCHIVE // RIZQY NAUFAL PRADANA</span>
             </div>
@@ -169,9 +169,9 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Spotify Mini Player Widget (Streetwear Industrial — Lanyard) */}
-          <div className="w-full lg:w-auto min-w-[320px] max-w-md border border-zinc-800 bg-zinc-900/80 p-4 shadow-[0_0_20px_rgba(0,0,0,0.5)]" style={{ borderRadius: 0 }}>
+          <div className="w-full min-w-0 lg:w-[22rem] lg:shrink-0 max-w-md border border-zinc-800 bg-zinc-900/80 p-3 sm:p-4" style={{ borderRadius: 0 }}>
             {/* Header Bar */}
-            <div className="flex items-center justify-between gap-2 border-b border-zinc-800 pb-2 mb-3 font-mono text-[10px] uppercase tracking-widest">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2 mb-3 font-mono text-[10px] uppercase tracking-widest">
               <div className="flex items-center gap-1.5 text-neon font-bold">
                 <Radio className="w-3.5 h-3.5" style={isPlaying ? { animation: "terminal-blink 1.5s ease-in-out infinite" } : undefined} />
                 <span>SPOTIFY AUDIO LOG</span>
@@ -298,7 +298,7 @@ export const Footer: React.FC = () => {
 
                 {/* Offline / Last Played Badge */}
                 <div
-                  className="flex items-center gap-1.5 px-2 py-1 border border-zinc-800 bg-zinc-950 text-zinc-500 font-mono text-[10px] uppercase tracking-wider shrink-0"
+                  className="hidden min-[380px]:flex items-center gap-1.5 px-2 py-1 border border-zinc-800 bg-zinc-950 text-zinc-500 font-mono text-[10px] uppercase tracking-wider shrink-0"
                   title="Terakhir Diputar // Offline Archive"
                 >
                   <span className="w-1.5 h-1.5 bg-zinc-600 inline-block" />
@@ -314,7 +314,7 @@ export const Footer: React.FC = () => {
           <div className="flex items-center gap-3">
             <a
               href={`mailto:${siteContent.profile.email}`}
-              className="p-2.5 border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
+              className="flex size-11 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
               aria-label="Email"
               title={`Email: ${siteContent.profile.email}`}
             >
@@ -324,7 +324,7 @@ export const Footer: React.FC = () => {
               href={siteContent.profile.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
+              className="flex size-11 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
               aria-label="GitHub Repository"
               title="GitHub"
             >
@@ -334,7 +334,7 @@ export const Footer: React.FC = () => {
               href={siteContent.profile.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
+              className="flex size-11 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
               aria-label="LinkedIn Profile"
               title="LinkedIn"
             >
@@ -344,7 +344,7 @@ export const Footer: React.FC = () => {
               href={siteContent.profile.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
+              className="flex size-11 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
               aria-label="Instagram Profile"
               title="Instagram"
             >

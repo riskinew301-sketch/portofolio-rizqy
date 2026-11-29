@@ -54,7 +54,7 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
     if (!ctx) return;
 
     /* ── Config from spec JSON ────────────────────────────── */
-    const CELL = 9;                          // cellSize
+    const CELL = window.matchMedia("(max-width: 767px)").matches ? 12 : 9;
     const CONTRAST = (158 + 100) / 100;      // 2.58×
     const DENSITY = 20;                      // density
     const SUB = 3;                           // 3×3 sub-grid per cell
@@ -73,6 +73,9 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
     let rows = 0;
     let cw = 0;       // canvas CSS-pixel width
     let ch = 0;       // canvas CSS-pixel height
+    let visible = true;
+    let disposed = false;
+    const shouldAnimate = () => !disposed && visible && !document.hidden;
 
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -85,7 +88,8 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
       const rect = container.getBoundingClientRect();
       cw = rect.width;
       ch = rect.height;
-      const dpr = window.devicePixelRatio || 1;
+      if (cw < 1 || ch < 1 || !img.naturalWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(cw * dpr);
       canvas.height = Math.round(ch * dpr);
       canvas.style.width = `${cw}px`;
@@ -152,11 +156,8 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
 
     /* ── Render loop ──────────────────────────────────────── */
     const render = (t: number): void => {
-      if (cols === 0 || rows === 0) {
-        animId = requestAnimationFrame(render);
-        return;
-      }
-
+      animId = 0;
+      if (disposed || cols === 0 || rows === 0) return;
       // Clear with zinc-950
       ctx.fillStyle = "#09090b";
       ctx.fillRect(0, 0, cw, ch);
@@ -210,28 +211,48 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
         }
       }
 
-      animId = requestAnimationFrame(render);
+      if (shouldAnimate()) animId = requestAnimationFrame(render);
+    };
+
+    const restart = () => {
+      cancelAnimationFrame(animId);
+      animId = 0;
+      if (!disposed && img.complete && img.naturalWidth && visible && !document.hidden) {
+        render(performance.now());
+      }
     };
 
     /* ── Lifecycle ────────────────────────────────────────── */
     img.onload = () => {
+      if (disposed) return;
       setLoaded(true);
       resize();
-      animId = requestAnimationFrame(render);
+      restart();
     };
     img.onerror = () => {
       console.error("[ElectricGaze] Failed to load image:", imageSrc);
     };
     img.src = imageSrc;
 
-    const onResize = (): void => {
-      if (img.complete && img.naturalWidth > 0) resize();
-    };
-    window.addEventListener("resize", onResize);
+    const resizeObserver = new ResizeObserver(() => {
+      if (img.complete && img.naturalWidth > 0) { resize(); restart(); }
+    });
+    resizeObserver.observe(container);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      restart();
+    });
+    visibilityObserver.observe(container);
+    document.addEventListener("visibilitychange", restart);
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(animId);
-      window.removeEventListener("resize", onResize);
+      img.onload = null;
+      img.onerror = null;
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      document.removeEventListener("visibilitychange", restart);
     };
   }, [imageSrc]);
 

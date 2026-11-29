@@ -12,10 +12,10 @@ interface ProjectCardProps {
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   return (
-    <div className="group relative border border-zinc-800 bg-zinc-900/40 p-6 flex flex-col justify-between transition-all duration-300 hover:border-neon hover:bg-zinc-900/80 sharp-card">
+    <div className="group relative min-w-0 border border-zinc-800 bg-zinc-900/40 p-4 sm:p-6 flex flex-col justify-between transition-all duration-300 hover:border-neon focus-within:border-neon hover:bg-zinc-900/80 sharp-card">
       <div>
         {/* Category & Featured Tag */}
-        <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="font-mono text-xs uppercase tracking-widest text-neon font-semibold">
             {project.category}
           </span>
@@ -32,7 +32,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
           <h3 className="font-mono text-xl font-bold text-zinc-100 group-hover/title:text-neon transition-colors">
             {project.title}
           </h3>
-          <ArrowUpRight className="w-4 h-4 text-zinc-500 group-hover/title:text-neon group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-transform" />
+          <ArrowUpRight className="w-4 h-4 shrink-0 text-zinc-500 group-hover/title:text-neon group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-transform" />
         </Link>
 
         {/* Tagline & Description */}
@@ -80,22 +80,23 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         </div>
 
         {/* Action Links */}
-        <div className="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between">
+        <div className="mt-6 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
           <Link
             href={`/projects/${project.slug}`}
-            className="font-mono text-xs uppercase tracking-wider text-neon hover:underline flex items-center gap-1"
+            className="min-h-11 font-mono text-xs uppercase tracking-wider text-neon hover:underline flex items-center gap-1"
           >
             <span>Read Case Study</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
             {project.githubUrl && (
               <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-neon transition-colors"
+                className="flex size-11 items-center justify-center text-zinc-400 hover:text-neon transition-colors"
+                aria-label={`GitHub: ${project.title}`}
                 title="GitHub Repository"
               >
                 <GithubIcon className="w-4 h-4" />
@@ -106,7 +107,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-neon transition-colors"
+                className="flex size-11 items-center justify-center text-zinc-400 hover:text-neon transition-colors"
+                aria-label={`Live demo: ${project.title}`}
                 title="Live Demo"
               >
                 <ExternalLink className="w-4 h-4" />

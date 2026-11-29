@@ -28,9 +28,10 @@ export interface Certification {
   title: string;
   issuer: string;
   year: string;
-  category: 'networking' | 'software' | 'other';
+  category: 'networking' | 'software' | 'ai' | 'other';
   credentialUrl?: string;
   imageUrl?: string;
+  logoUrl?: string;
 }
 
 export interface TeamCollaborator {
@@ -89,4 +90,86 @@ export interface SiteContent {
   projects: Project[];
   journalArticles: JournalArticle[];
   defaultMusicFavorites: string[];
+}
+
+export interface NavigationItem {
+  name: string;
+  href: string;
+}
+
+export interface SlideTabsProps {
+  tabs: NavigationItem[];
+}
+
+export interface Offer {
+  id: string | number;
+  imageSrc: string;
+  imageAlt: string;
+  imageContain?: boolean;
+  tag: string;
+  title: string;
+  description: string;
+  brandLogoSrc?: string;
+  brandName: string;
+  promoCode?: string;
+  href: string;
+}
+
+export interface OfferCardProps {
+  offer: Offer;
+}
+
+export interface OfferCarouselProps {
+  offers: Offer[];
+  className?: string;
+}
+
+export interface Web3FormsResponse {
+  success?: boolean;
+  message?: string;
+}
+
+export interface HeroSectionProps {
+  ready?: boolean;
+}
+
+export interface OpeningIntroProps {
+  onReveal: () => void;
+  onComplete: () => void;
+}
+
+export type PixelGlyphMap = Readonly<Record<string, readonly string[]>>;
+
+export interface PixelHeadlineProps {
+  text: string;
+  accentAfter?: string;
+  active?: boolean;
+  className?: string;
+}
+
+export interface PixelHeadlinePixel {
+  x: number;
+  y: number;
+}
+
+export interface PixelHeadlineWord {
+  text: string;
+  width: number;
+  pixels: PixelHeadlinePixel[];
+  accent: boolean;
+  muted: boolean;
+}
+
+export interface PixelHeadlineRuntimePixel {
+  element: SVGRectElement;
+  x: number;
+  y: number;
+  shifted: boolean;
+  moveX?: (value: number) => void;
+  moveY?: (value: number) => void;
+}
+
+export interface PixelHeadlineRuntimeWord {
+  svg: SVGSVGElement;
+  pixels: PixelHeadlineRuntimePixel[];
 }

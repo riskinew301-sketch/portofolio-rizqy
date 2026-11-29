@@ -9,7 +9,7 @@ interface SmoothScrollProviderProps {
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   return (
-    <ReactLenis root>
+    <ReactLenis root options={{ respectReducedMotion: false }}>
       {children}
     </ReactLenis>
   );

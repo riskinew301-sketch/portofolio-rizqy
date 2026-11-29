@@ -1,7 +1,18 @@
 "use client";
 
 import React from "react";
-import { Globe, ShieldCheck, ExternalLink, Award, Users, Cpu, Server } from "lucide-react";
+import {
+  Globe,
+  ShieldCheck,
+  ExternalLink,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Award,
+  Users,
+  Cpu,
+  Server,
+} from "lucide-react";
 import { siteContent } from "@/data/content";
 import { CertificateAccordion } from "@/components/ui/certificate-accordion";
 
@@ -22,9 +33,54 @@ const getMilestoneIcon = (id: string) => {
 
 export const MilestonesSection: React.FC = () => {
   const milestones = siteContent.milestones;
+  const milestonesCarouselRef = React.useRef<HTMLDivElement>(null);
+  const [carouselPosition, setCarouselPosition] = React.useState({
+    start: true,
+    end: false,
+  });
+
+  const updateCarouselPosition = React.useCallback(() => {
+    const container = milestonesCarouselRef.current;
+    if (!container) return;
+
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    setCarouselPosition({
+      start: container.scrollLeft <= 2,
+      end: maxScroll <= 2 || container.scrollLeft >= maxScroll - 2,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    const container = milestonesCarouselRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      window.requestAnimationFrame(updateCarouselPosition);
+    };
+    const resizeObserver = new ResizeObserver(updateCarouselPosition);
+
+    resizeObserver.observe(container);
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    updateCarouselPosition();
+
+    return () => {
+      resizeObserver.disconnect();
+      container.removeEventListener("scroll", handleScroll);
+    };
+  }, [updateCarouselPosition]);
+
+  const scrollMilestones = (direction: "left" | "right") => {
+    milestonesCarouselRef.current?.scrollBy({
+      left:
+        direction === "left"
+          ? -milestonesCarouselRef.current.clientWidth * 0.8
+          : milestonesCarouselRef.current.clientWidth * 0.8,
+      behavior: "smooth",
+    });
+  };
 
   return (
-    <section className="w-full border-b border-zinc-800 bg-zinc-950 py-24 px-6">
+    <section className="w-full border-b border-zinc-800 bg-zinc-950 py-14 sm:py-20 lg:py-24 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto space-y-16">
         {/* ── Section Header ── */}
         <div>
@@ -33,33 +89,56 @@ export const MilestonesSection: React.FC = () => {
           </h2>
         </div>
 
-        {/* ── Major Milestones Grid ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {milestones.map((milestone, index) => {
-            const isLastOdd =
-              milestones.length % 2 === 1 && index === milestones.length - 1;
-            return (
+        {/* ── Major Milestones Carousel ── */}
+        <div
+          className="space-y-4"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Milestone credentials"
+        >
+          <div
+            ref={milestonesCarouselRef}
+            tabIndex={0}
+            aria-label="Scroll milestone credentials"
+            onKeyDown={(event) => {
+              if (event.target !== event.currentTarget) return;
+              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                scrollMilestones(event.key === "ArrowLeft" ? "left" : "right");
+              }
+            }}
+            className="relative flex items-stretch gap-4 sm:gap-5 overflow-x-auto overscroll-x-contain pt-2 pb-1 px-1 scrollbar-hide snap-x snap-mandatory"
+          >
+            {milestones.map((milestone) => (
               <div
                 key={milestone.id}
-                className={`group relative border border-zinc-800 bg-zinc-900/40 p-8 flex flex-col justify-between hover:border-neon hover:bg-zinc-900/80 transition-all sharp-card ${
-                  isLastOdd ? "md:col-span-2" : ""
-                }`}
+                className="group relative flex h-auto shrink-0 snap-start flex-col justify-between transition-transform duration-300 hover:-translate-y-1 milestone-card"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
+                <div
+                  className="milestone-card-media"
+                  role="img"
+                  aria-label={`Placeholder visual untuk ${milestone.title}`}
+                >
+                  <div className="milestone-card-placeholder-mark">
+                    {getMilestoneIcon(milestone.id)}
+                  </div>
+                  <span>IMAGE PLACEHOLDER</span>
+                  <span className="milestone-card-year">{milestone.year}</span>
+                  <div className="milestone-card-notch" aria-hidden="true">
+                    <span className="milestone-card-notch-icon">
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="relative z-10">
+                  <div className="mb-3">
                     <span className="font-mono text-xs font-bold uppercase tracking-widest text-neon">
                       {milestone.highlight}
                     </span>
-                    <span className="font-mono text-xs px-2.5 py-1 border border-neon/40 bg-neon/10 text-neon font-bold">
-                      {milestone.year}
-                    </span>
                   </div>
 
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 border border-zinc-700 bg-zinc-950 flex items-center justify-center text-neon group-hover:border-neon transition-colors shrink-0">
-                      {getMilestoneIcon(milestone.id)}
-                    </div>
-                  <div>
+                  <div className="min-w-0">
                     {milestone.credentialUrl ? (
                       <a
                         href={milestone.credentialUrl}
@@ -70,7 +149,7 @@ export const MilestonesSection: React.FC = () => {
                         <h3 className="font-mono text-xl font-bold text-zinc-100 group-hover/link:text-neon transition-colors">
                           {milestone.title}
                         </h3>
-                        <ExternalLink className="w-4 h-4 text-zinc-500 group-hover/link:text-neon transition-colors" />
+                        <ExternalLink className="w-4 h-4 shrink-0 text-zinc-500 group-hover/link:text-neon transition-colors" />
                       </a>
                     ) : (
                       <h3 className="font-mono text-xl font-bold text-zinc-100 group-hover:text-neon transition-colors">
@@ -81,39 +160,73 @@ export const MilestonesSection: React.FC = () => {
                       {milestone.organization}
                     </p>
                   </div>
-                </div>
 
-                <p className="text-sm text-zinc-300 leading-relaxed mt-4">
-                  {milestone.description}
-                </p>
+                  <p className="text-sm text-zinc-300 leading-relaxed mt-4">
+                    {milestone.description}
+                  </p>
               </div>
 
               {milestone.badge && (
-                <div className="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between">
-                  <span className="font-mono text-xs text-zinc-400 uppercase tracking-wider">
-                    Achievement Badge
-                  </span>
-                  {milestone.credentialUrl ? (
-                    <a
-                      href={milestone.credentialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-xs font-bold text-neon hover:underline inline-flex items-center gap-1.5"
-                      title="Lihat Sertifikat Google Drive"
-                    >
-                      <span>{milestone.badge}</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <span className="font-mono text-xs font-bold text-neon">
-                      {milestone.badge}
-                    </span>
-                  )}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {milestone.badge.split("·").map((badge, badgeIndex) => {
+                    const badgeLabel = badge.trim();
+
+                    return milestone.credentialUrl ? (
+                      <a
+                        key={`${milestone.id}-badge-${badgeIndex}`}
+                        href={milestone.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="milestone-card-tag"
+                        title="Lihat credential"
+                      >
+                        {badgeLabel}
+                        {badgeIndex === 0 && <ExternalLink className="h-3 w-3" />}
+                      </a>
+                    ) : (
+                      <span
+                        key={`${milestone.id}-badge-${badgeIndex}`}
+                        className="milestone-card-tag"
+                      >
+                        {badgeLabel}
+                      </span>
+                    );
+                  })}
                 </div>
               )}
+
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-[11px] text-zinc-400">
+              Geser kartu atau gunakan tombol panah untuk melihat milestone lainnya.
+            </p>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs text-zinc-500">
+                {milestones.length} credentials
+              </span>
+              <button
+                type="button"
+                disabled={carouselPosition.start}
+                onClick={() => scrollMilestones("left")}
+                aria-label="Previous milestone"
+                className="flex size-11 items-center justify-center rounded-full bg-zinc-900 text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-neon disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                disabled={carouselPosition.end}
+                onClick={() => scrollMilestones("right")}
+                aria-label="Next milestone"
+                className="flex size-11 items-center justify-center rounded-full bg-zinc-900 text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-neon disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronRight className="size-5" />
+              </button>
             </div>
-            );
-          })}
+          </div>
         </div>
 
         {/* ── Skills & Certifications Accordion ── */}
@@ -127,7 +240,7 @@ export const MilestonesSection: React.FC = () => {
                 Expandable credential archive spanning networking infrastructure, software engineering, and AI education.
               </p>
             </div>
-            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-zinc-400 bg-zinc-900 px-3 py-1.5 border border-zinc-800">
+                <div className="hidden shrink-0 items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-mono text-zinc-400 sm:flex">
               <ShieldCheck className="w-4 h-4 text-neon" />
               <span>{siteContent.certifications.length} Verified Records</span>
             </div>

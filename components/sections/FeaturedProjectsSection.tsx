@@ -44,7 +44,7 @@ const offers: Offer[] = siteContent.projects.map((project) => ({
 
 export const FeaturedProjectsSection: React.FC = () => {
   return (
-    <section className="w-full border-b border-zinc-800 bg-zinc-950 py-24 px-6">
+    <section className="w-full border-b border-zinc-800 bg-zinc-950 py-14 sm:py-20 lg:py-24 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">

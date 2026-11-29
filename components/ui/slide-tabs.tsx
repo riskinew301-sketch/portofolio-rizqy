@@ -1,134 +1,68 @@
 "use client";
 
-import React, { useRef, useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { SlideTabsProps } from "@/types";
 
-interface TabItem {
-  name: string;
-  href: string;
-}
-
-interface SlideTabsProps {
-  tabs: TabItem[];
-}
-
-export const SlideTabs = ({ tabs }: SlideTabsProps) => {
+export function SlideTabs({ tabs }: SlideTabsProps) {
   const pathname = usePathname();
-
-  const [position, setPosition] = useState({
-    left: 0,
-    width: 0,
-    opacity: 0,
-  });
-
+  const listRef = useRef<HTMLUListElement>(null);
   const tabsRef = useRef<(HTMLLIElement | null)[]>([]);
+  const [position, setPosition] = useState({ left: 0, width: 0, opacity: 0 });
+  const activeIndex = Math.max(0, tabs.findIndex(
+    (tab) => pathname === tab.href || (tab.href !== "/" && pathname.startsWith(tab.href))
+  ));
 
-  // Function to move the cursor to the active page's tab
-  const resetToActive = useCallback(() => {
-    const activeIdx = tabs.findIndex(
-      (t) => pathname === t.href || (t.href !== "/" && pathname.startsWith(t.href))
-    );
-    const targetIdx = activeIdx >= 0 ? activeIdx : 0;
-    const activeTab = tabsRef.current[targetIdx];
+  const moveTo = useCallback((index: number) => {
+    const tab = tabsRef.current[index];
+    if (tab) setPosition({ left: tab.offsetLeft, width: tab.offsetWidth, opacity: 1 });
+  }, []);
 
-    if (activeTab) {
-      const { width } = activeTab.getBoundingClientRect();
-      setPosition({
-        left: activeTab.offsetLeft,
-        width,
-        opacity: 1,
-      });
-    }
-  }, [pathname, tabs]);
-
-  // Position cursor on active tab on mount, route change, or window resize
   useEffect(() => {
-    resetToActive();
-    const timer = setTimeout(resetToActive, 50);
-
-    window.addEventListener("resize", resetToActive);
+    const frame = requestAnimationFrame(() => moveTo(activeIndex));
+    const observer = new ResizeObserver(() => moveTo(activeIndex));
+    if (listRef.current) observer.observe(listRef.current);
     return () => {
-      clearTimeout(timer);
-      window.removeEventListener("resize", resetToActive);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
     };
-  }, [resetToActive]);
+  }, [activeIndex, moveTo]);
 
   return (
     <ul
-      onMouseLeave={resetToActive}
-      className="relative mx-auto flex w-fit rounded-full border-2 border-zinc-700 bg-zinc-900 p-1 dark:border-zinc-600 dark:bg-zinc-900"
+      ref={listRef}
+      onPointerLeave={() => moveTo(activeIndex)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) moveTo(activeIndex);
+      }}
+      className="relative flex w-fit rounded-full border-2 border-zinc-700 bg-zinc-900 p-1"
     >
-      {tabs.map((tab, i) => (
-        <Tab
+      {tabs.map((tab, index) => (
+        <li
           key={tab.href}
-          ref={(el) => {
-            tabsRef.current[i] = el;
-          }}
-          setPosition={setPosition}
-          href={tab.href}
+          ref={(element) => { tabsRef.current[index] = element; }}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") moveTo(index); }}
+          className="relative z-10 font-mono text-xs uppercase tracking-widest text-white mix-blend-difference lg:text-sm"
         >
-          {tab.name}
-        </Tab>
+          <Link
+            href={tab.href}
+            aria-current={activeIndex === index ? "page" : undefined}
+            onFocus={() => moveTo(index)}
+            className="flex min-h-11 items-center rounded-full px-3 lg:px-5"
+          >
+            {tab.name}
+          </Link>
+        </li>
       ))}
-
-      <Cursor position={position} />
+      <motion.li
+        aria-hidden="true"
+        initial={false}
+        animate={position}
+        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+        className="pointer-events-none absolute z-0 h-11 rounded-full bg-neon"
+      />
     </ul>
   );
-};
-
-interface TabProps {
-  children: React.ReactNode;
-  setPosition: React.Dispatch<
-    React.SetStateAction<{ left: number; width: number; opacity: number }>
-  >;
-  href: string;
 }
-
-const Tab = React.forwardRef<HTMLLIElement, TabProps>(
-  ({ children, setPosition, href }, ref) => {
-    return (
-      <li
-        ref={ref}
-        onMouseEnter={(e) => {
-          const el = e.currentTarget;
-          if (!el) return;
-          const { width } = el.getBoundingClientRect();
-          setPosition({
-            left: el.offsetLeft,
-            width,
-            opacity: 1,
-          });
-        }}
-        className="relative z-10 block cursor-pointer px-3 py-1.5 text-xs uppercase text-white mix-blend-difference md:px-5 md:py-2 md:text-sm font-mono tracking-widest"
-      >
-        <Link href={href} className="block w-full h-full">
-          {children}
-        </Link>
-      </li>
-    );
-  }
-);
-
-Tab.displayName = "Tab";
-
-interface CursorProps {
-  position: { left: number; width: number; opacity: number };
-}
-
-const Cursor = ({ position }: CursorProps) => {
-  return (
-    <motion.li
-      initial={false}
-      animate={{ ...position }}
-      transition={{
-        type: "spring",
-        stiffness: 350,
-        damping: 30,
-      }}
-      className="absolute z-0 h-7 rounded-full bg-neon md:h-9"
-    />
-  );
-};
-

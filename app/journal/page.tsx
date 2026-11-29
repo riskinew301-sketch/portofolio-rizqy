@@ -1,18 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useLenis } from "lenis/react";
 import { siteContent } from "@/data/content";
 import {
-  Terminal,
-  Radio,
   Clock,
   ArrowUpRight,
-  Eye,
   FileText,
   X,
   Calendar,
 } from "lucide-react";
 import { JournalArticle } from "@/types";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * JournalPage — Streetwear & Analog Photography Zine Aesthetic
@@ -20,10 +19,27 @@ import { JournalArticle } from "@/types";
  * style tag filter selector, and an interactive drawer/modal reader.
  */
 export default function JournalPage() {
+  const hydrated = useHydrated();
   const [selectedStyle, setSelectedStyle] = useState<string>("ALL");
   const [activeArticle, setActiveArticle] = useState<JournalArticle | null>(
     null
   );
+  const readerRef = useRef<HTMLDialogElement>(null);
+  const lenis = useLenis();
+
+  useEffect(() => {
+    const reader = readerRef.current;
+    if (!activeArticle || !reader) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+    reader.showModal();
+    return () => {
+      reader.close();
+      document.body.style.overflow = previousOverflow;
+      lenis?.start();
+    };
+  }, [activeArticle, lenis]);
 
   const articles = siteContent.journalArticles;
   const styleTags = [
@@ -62,7 +78,7 @@ export default function JournalPage() {
   };
 
   return (
-    <div className="w-full min-h-screen py-24 px-6 bg-zinc-950 text-zinc-100 bg-grainy">
+    <div className="w-full min-h-screen py-12 sm:py-16 lg:py-24 px-4 sm:px-6 bg-zinc-950 text-zinc-100 bg-grainy">
       <div className="max-w-6xl mx-auto space-y-16">
         {/* ── STREETWEAR / ANALOG ZINE HEADER ── */}
         <div className="border-b-2 border-zinc-800 pb-12 space-y-6">
@@ -73,7 +89,7 @@ export default function JournalPage() {
           </div>
 
           <div className="space-y-4">
-            <h1 className="font-mono text-5xl sm:text-6xl md:text-7xl font-black uppercase tracking-tighter text-zinc-100 leading-none">
+            <h1 className="font-mono text-4xl min-[400px]:text-5xl sm:text-6xl md:text-7xl font-black uppercase tracking-tighter text-zinc-100 leading-tight">
               TECHNICAL <span className="text-neon">LOGS </span> &amp; THOUGHTS
             </h1>
             <p className="max-w-2xl font-mono text-xs sm:text-sm text-zinc-400 uppercase tracking-wider leading-relaxed">
@@ -92,8 +108,10 @@ export default function JournalPage() {
                 <button
                   key={tag}
                   type="button"
-                  onClick={() => setSelectedStyle(tag)}
-                  className={`px-4 py-2 font-mono text-xs uppercase tracking-widest transition-all sharp-card border ${
+                  disabled={!hydrated}
+                   onClick={() => setSelectedStyle(tag)}
+                   aria-pressed={isSelected}
+                   className={`min-h-11 px-4 py-2 font-mono text-xs uppercase tracking-widest transition-all sharp-card border ${
                     isSelected
                       ? "border-neon bg-neon/10 text-neon font-bold shadow-[0_0_15px_rgba(0,255,0,0.15)]"
                       : "border-zinc-800 bg-zinc-900/40 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
@@ -115,17 +133,17 @@ export default function JournalPage() {
             return (
               <article
                 key={article.slug}
-                onClick={() => setActiveArticle(article)}
-                className="group relative border border-zinc-800 bg-zinc-900/30 hover:border-neon hover:bg-zinc-900/70 transition-all duration-300 sharp-card cursor-pointer overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-0"
+                className="group relative min-w-0 border border-zinc-800 bg-zinc-900/30 hover:border-neon focus-within:border-neon hover:bg-zinc-900/70 transition-all duration-300 sharp-card overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-0"
               >
                 {/* Left Panel: Analog / CCTV Stylized Image Thumbnail */}
                 <div className="md:col-span-5 relative min-h-[240px] md:min-h-full overflow-hidden border-b md:border-b-0 md:border-r border-zinc-800 bg-zinc-950">
                   <img
                     src={article.thumbnail || fallbackSrc}
                     alt={article.title}
-                    className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${filterClass}`}
+                    loading="lazy"
+                    className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${filterClass}`}
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = fallbackSrc;
+                      if (e.currentTarget.src !== fallbackSrc) e.currentTarget.src = fallbackSrc;
                     }}
                   />
                   {/* Streetwear Timecode Overlay */}
@@ -138,7 +156,7 @@ export default function JournalPage() {
                 </div>
 
                 {/* Right Panel: Aggressive Typography Content */}
-                <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                <div className="min-w-0 md:col-span-7 p-5 sm:p-8 flex flex-col justify-between space-y-6">
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-xs font-bold uppercase tracking-widest text-neon px-2 py-0.5 bg-neon/10 border border-neon/30">
@@ -151,7 +169,9 @@ export default function JournalPage() {
                     </div>
 
                     <h2 className="font-mono text-2xl sm:text-3xl font-black text-zinc-100 uppercase tracking-tight group-hover:text-neon transition-colors leading-tight">
-                      {article.title}
+                      <button type="button" disabled={!hydrated} onClick={() => setActiveArticle(article)} aria-haspopup="dialog" className="text-left after:absolute after:inset-0 disabled:cursor-wait">
+                        {article.title}
+                      </button>
                     </h2>
 
                     <p className="text-sm sm:text-base text-zinc-300 font-sans leading-relaxed line-clamp-3">
@@ -159,7 +179,7 @@ export default function JournalPage() {
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-zinc-800 flex items-center justify-between">
+                  <div className="pt-4 border-t border-zinc-800 flex flex-wrap gap-3 items-center justify-between">
                     <span className="font-mono text-xs uppercase tracking-widest text-zinc-500">
                       REF // LOG-{idx + 101}
                     </span>
@@ -175,7 +195,7 @@ export default function JournalPage() {
         </div>
 
         {/* ── BOTTOM STREETWEAR ZINE SIGNATURE ── */}
-        <div className="p-8 border border-zinc-800 bg-zinc-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-5 sm:p-8 border border-zinc-800 bg-zinc-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="font-mono text-xs uppercase tracking-widest text-neon font-bold">
               RIZQY NAUFAL PRADANA // TECHNICAL WRITING
@@ -191,19 +211,45 @@ export default function JournalPage() {
       </div>
 
       {/* ── MODAL / DRAWER READER (Appears when clicking an article) ── */}
-      {activeArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-zinc-950/90 backdrop-blur-md">
-          <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto border-2 border-neon bg-zinc-950 p-6 sm:p-10 space-y-8 sharp-card shadow-[0_0_40px_rgba(0,255,0,0.15)]">
+      <dialog
+        ref={readerRef}
+        aria-labelledby="reader-title"
+        aria-modal="true"
+        data-lenis-prevent
+        onClose={() => setActiveArticle(null)}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const controls = event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [tabindex="0"]');
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) setActiveArticle(null);
+        }}
+        className="fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto overscroll-contain border border-neon bg-zinc-950 p-0 text-zinc-100"
+      >
+        {activeArticle && (
+          <div className="relative p-5 sm:p-10 space-y-8">
             {/* Top Bar */}
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
-              <div className="flex items-center gap-2 font-mono text-xs text-neon uppercase tracking-widest">
-                <FileText className="w-4 h-4" />
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+              <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-neon uppercase tracking-widest">
+                <FileText className="w-4 h-4 shrink-0" />
                 <span>READER // {activeArticle.category}</span>
               </div>
               <button
                 type="button"
+                autoFocus
                 onClick={() => setActiveArticle(null)}
-                className="p-2 border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
+                className="flex size-11 shrink-0 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
                 aria-label="Close reader"
               >
                 <X className="w-5 h-5" />
@@ -221,7 +267,7 @@ export default function JournalPage() {
                 <span>{activeArticle.readTime}</span>
               </div>
 
-              <h2 className="font-mono text-2xl sm:text-4xl font-black uppercase tracking-tight text-zinc-100 leading-tight">
+              <h2 id="reader-title" className="font-mono text-2xl sm:text-4xl font-black uppercase tracking-tight text-zinc-100 leading-tight">
                 {activeArticle.title}
               </h2>
 
@@ -230,7 +276,7 @@ export default function JournalPage() {
               </div>
 
               <div className="font-sans text-base sm:text-lg text-zinc-300 leading-relaxed space-y-4 pt-2">
-                <p>{activeArticle.content}</p>
+                <p className="whitespace-pre-line">{activeArticle.content}</p>
                 <p>
                   Dalam praktiknya, kemampuan merancang arsitektur perangkat lunak tidak hanya membutuhkan pemahaman sintaks pemrograman, tetapi juga intuisi mendalam mengenai alur data fisik dan perilaku jaringan. Itulah alasan mengapa perpaduan latar belakang teknik jaringan (SMK TKJ) dan ilmu informatika formal (UMBY) memberikan keunggulan kompetitif dalam setiap proyek sistem yang saya rancang.
                 </p>
@@ -248,8 +294,8 @@ export default function JournalPage() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </div>
   );
 }
