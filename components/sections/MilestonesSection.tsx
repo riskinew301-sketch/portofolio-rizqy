@@ -1,11 +1,13 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
+import { motion } from "framer-motion";
 import {
   Globe,
   ShieldCheck,
   ExternalLink,
-  ArrowUpRight,
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Award,
@@ -15,6 +17,8 @@ import {
 } from "lucide-react";
 import { siteContent } from "@/data/content";
 import { CertificateAccordion } from "@/components/ui/certificate-accordion";
+
+const MemoizedCertificateAccordion = React.memo(CertificateAccordion);
 
 const getMilestoneIcon = (id: string) => {
   switch (id) {
@@ -34,6 +38,10 @@ const getMilestoneIcon = (id: string) => {
 export const MilestonesSection: React.FC = () => {
   const milestones = siteContent.milestones;
   const milestonesCarouselRef = React.useRef<HTMLDivElement>(null);
+  const [hoveredMilestoneId, setHoveredMilestoneId] = React.useState<string | null>(null);
+  const [pressedMilestoneId, setPressedMilestoneId] = React.useState<string | null>(null);
+  const [focusedMilestoneId, setFocusedMilestoneId] = React.useState<string | null>(null);
+  const activeMilestoneId = pressedMilestoneId ?? hoveredMilestoneId ?? focusedMilestoneId;
   const [carouselPosition, setCarouselPosition] = React.useState({
     start: true,
     end: false,
@@ -70,11 +78,12 @@ export const MilestonesSection: React.FC = () => {
   }, [updateCarouselPosition]);
 
   const scrollMilestones = (direction: "left" | "right") => {
-    milestonesCarouselRef.current?.scrollBy({
-      left:
-        direction === "left"
-          ? -milestonesCarouselRef.current.clientWidth * 0.8
-          : milestonesCarouselRef.current.clientWidth * 0.8,
+    const container = milestonesCarouselRef.current;
+    if (!container) return;
+
+    const scrollAmount = container.clientWidth * 0.75;
+    container.scrollBy({
+      left: direction === "left" ? -scrollAmount : scrollAmount,
       behavior: "smooth",
     });
   };
@@ -110,23 +119,76 @@ export const MilestonesSection: React.FC = () => {
             className="relative flex items-stretch gap-4 sm:gap-5 overflow-x-auto overscroll-x-contain pt-2 pb-1 px-1 scrollbar-hide snap-x snap-mandatory"
           >
             {milestones.map((milestone) => (
-              <div
+              <motion.div
                 key={milestone.id}
-                className="group relative flex h-auto shrink-0 snap-start flex-col justify-between transition-transform duration-300 hover:-translate-y-1 milestone-card"
+                className="group relative flex h-auto shrink-0 snap-start flex-col justify-between milestone-card transition-colors duration-300"
+                tabIndex={-1}
+                data-active={activeMilestoneId === milestone.id || undefined}
+                onHoverStart={() => {
+                  setFocusedMilestoneId(null);
+                  setHoveredMilestoneId(milestone.id);
+                }}
+                onHoverEnd={() => {
+                  setHoveredMilestoneId((current) => current === milestone.id ? null : current);
+                }}
+                onTapStart={(event) => {
+                  if ("pointerType" in event && event.pointerType !== "mouse") {
+                    setHoveredMilestoneId(null);
+                  }
+                  setFocusedMilestoneId(null);
+                  setPressedMilestoneId(milestone.id);
+                }}
+                onTap={() => {
+                  setPressedMilestoneId((current) => current === milestone.id ? null : current);
+                }}
+                onTapCancel={() => {
+                  setPressedMilestoneId((current) => current === milestone.id ? null : current);
+                }}
+                onFocusCapture={(event) => {
+                  if (event.target.matches(":focus-visible")) {
+                    setHoveredMilestoneId(null);
+                    setFocusedMilestoneId(milestone.id);
+                  }
+                }}
+                onBlurCapture={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setFocusedMilestoneId((current) => current === milestone.id ? null : current);
+                  }
+                }}
+                initial={false}
+                animate={{ y: focusedMilestoneId === milestone.id && activeMilestoneId === milestone.id ? -6 : 0 }}
+                whileHover={{ y: focusedMilestoneId && focusedMilestoneId !== milestone.id ? 0 : -6 }}
+                whileTap={{ y: -6 }}
+                transition={{ type: "spring", stiffness: 300, damping: 22 }}
               >
-                <div
-                  className="milestone-card-media"
-                  role="img"
-                  aria-label={`Placeholder visual untuk ${milestone.title}`}
-                >
-                  <div className="milestone-card-placeholder-mark">
-                    {getMilestoneIcon(milestone.id)}
-                  </div>
-                  <span>IMAGE PLACEHOLDER</span>
+                <div className="milestone-card-media">
+                  {milestone.imageUrl ? (
+                    <>
+                      <Image
+                        src={milestone.imageUrl}
+                        alt={milestone.imageAlt ?? `Foto ${milestone.title}`}
+                        fill
+                        sizes="(max-width: 639px) 320px, (max-width: 1023px) 352px, 368px"
+                        className="touch-color pointer-events-none object-cover milestone-card-image transition-transform duration-500 filter grayscale"
+                        style={{ objectPosition: milestone.imagePosition ?? "center" }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900/60"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <div className="milestone-card-placeholder-mark" aria-hidden="true">
+                        {getMilestoneIcon(milestone.id)}
+                      </div>
+                      <span>IMAGE PLACEHOLDER</span>
+                    </>
+                  )}
                   <span className="milestone-card-year">{milestone.year}</span>
                   <div className="milestone-card-notch" aria-hidden="true">
-                    <span className="milestone-card-notch-icon">
-                      <ArrowUpRight className="h-4 w-4" />
+                    <span className="milestone-card-notch-icon transition-all duration-300">
+                      <ArrowRight className="h-4 w-4" />
                     </span>
                   </div>
                 </div>
@@ -146,13 +208,13 @@ export const MilestonesSection: React.FC = () => {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 group/link"
                       >
-                        <h3 className="font-mono text-xl font-bold text-zinc-100 group-hover/link:text-neon transition-colors">
+                        <h3 className="milestone-card-title font-mono text-xl font-bold text-zinc-100 transition-colors">
                           {milestone.title}
                         </h3>
                         <ExternalLink className="w-4 h-4 shrink-0 text-zinc-500 group-hover/link:text-neon transition-colors" />
                       </a>
                     ) : (
-                      <h3 className="font-mono text-xl font-bold text-zinc-100 group-hover:text-neon transition-colors">
+                      <h3 className="milestone-card-title font-mono text-xl font-bold text-zinc-100 transition-colors">
                         {milestone.title}
                       </h3>
                     )}
@@ -195,7 +257,7 @@ export const MilestonesSection: React.FC = () => {
                 </div>
               )}
 
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -247,7 +309,7 @@ export const MilestonesSection: React.FC = () => {
           </div>
 
           {/* shadcn/radix Accordion with split-panel cert viewer */}
-          <CertificateAccordion />
+          <MemoizedCertificateAccordion />
         </div>
       </div>
     </section>

@@ -120,17 +120,31 @@ dialog::backdrop {
   border-radius: 0px !important;
 }
 
-/* Milestone cards follow the open, image-led reference layout without boxed
-   card shells or an additional component dependency. */
+/* Bordered milestone shells preserve the image-led layout and proportions. */
 .milestone-card {
+  --milestone-card-surface: #18181b;
   isolation: isolate;
   min-width: 0;
   flex: 0 0 min(100%, 20rem);
+  padding: 1rem;
+  background: var(--milestone-card-surface);
+  border: 1px solid #27272a;
+  border-radius: 2.5rem;
+}
+
+.milestone-card[data-active="true"] {
+  z-index: 1;
+  border-color: var(--accent-neon);
+}
+
+.milestone-card[data-active="true"] .milestone-card-title {
+  color: var(--accent-neon);
 }
 
 @media (min-width: 640px) {
   .milestone-card {
     flex-basis: min(80vw, 22rem);
+    padding: 1.25rem;
   }
 }
 
@@ -162,6 +176,11 @@ dialog::backdrop {
     linear-gradient(120deg, #111113, #18181b 52%, #0d0d0f);
   background-size: 1.25rem 1.25rem, auto, auto;
   border-radius: 1.9rem;
+}
+
+.milestone-card[data-active="true"] .milestone-card-image {
+  filter: grayscale(0);
+  scale: 1.1;
 }
 
 .milestone-card-placeholder-mark {
@@ -206,7 +225,7 @@ dialog::backdrop {
   width: 5.75rem;
   height: 5.75rem;
   padding: 0.65rem;
-  background: var(--background);
+  background: var(--milestone-card-surface, var(--background));
   border-top-left-radius: 2.5rem;
 }
 
@@ -219,14 +238,13 @@ dialog::backdrop {
   color: #f4f4f5;
   background: #27272a;
   border-radius: 9999px;
-  transition: background-color 300ms ease, color 300ms ease, transform 300ms ease;
+  rotate: 0deg;
 }
 
-.milestone-card:hover .milestone-card-notch-icon,
-.milestone-card:focus-within .milestone-card-notch-icon {
+.milestone-card[data-active="true"] .milestone-card-notch-icon {
   color: #09090b;
   background: var(--accent-neon);
-  transform: rotate(-12deg);
+  rotate: -45deg;
 }
 
 .milestone-card-tag {
@@ -252,9 +270,17 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .milestone-card,
+  .milestone-card-title,
+  .milestone-card-image,
+  .milestone-card-media,
   .milestone-card-notch,
   .milestone-card-notch-icon {
     transition: none;
+  }
+
+  .milestone-card[data-active="true"] .milestone-card-image {
+    scale: none;
   }
 }
 

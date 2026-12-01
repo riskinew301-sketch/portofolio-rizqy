@@ -21,6 +21,9 @@ export interface Milestone {
   badge?: string;
   highlight?: string;
   credentialUrl?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  imagePosition?: string;
 }
 
 export interface Certification {

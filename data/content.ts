@@ -62,6 +62,8 @@ export const siteContent: SiteContent = {
     {
       id: "gsa-2026",
       title: "Google Student Ambassador",
+      imageUrl: "/milestones/google-student-ambassador.webp",
+      imageAlt: "Foto bersama peserta kegiatan Google Student Ambassador di ruang kelas.",
       organization: "Google for Education / APAC",
       year: "2026",
       description: "Delegasi terpilih dan tersertifikasi oleh Google for Education dalam program GSA 2026. Aktif memimpin edukasi prompt engineering serta adopsi kecerdasan buatan di lingkungan kampus UMBY.",
@@ -72,6 +74,8 @@ export const siteContent: SiteContent = {
     {
       id: "kpn-2026",
       title: "Delegasi Konferensi Pemuda Nasional",
+      imageUrl: "/milestones/konferensi-pemuda-nasional.webp",
+      imageAlt: "Foto bersama delegasi Konferensi Pemuda Nasional di halaman gedung.",
       organization: "KPN Indonesia",
       year: "2026",
       description: "Delegasi terpilih yang mewakili daerah dalam perumusan inovasi transformasi digital serta kebijakan pemuda berdaya saing global.",
@@ -82,6 +86,8 @@ export const siteContent: SiteContent = {
     {
       id: "himaka-2026",
       title: "HIMAKA UMBY & IT Creative 2026",
+      imageUrl: "/milestones/himaka-umby.webp",
+      imageAlt: "Foto bersama anggota HIMAKA UMBY di aula.",
       organization: "Himpunan Mahasiswa Informatika UMBY",
       year: "2026",
       description: "Mengabdi sebagai Staf Humas HIMAKA UMBY dan dipercaya menjabat sebagai Ketua Pelaksana HIMAKA IT Creative 2026 dalam mengelola program inovasi teknologi dan kolaborasi komunitas.",
@@ -91,6 +97,8 @@ export const siteContent: SiteContent = {
     {
       id: "aslab-umby",
       title: "Asisten Praktikum Jaringan & Riset AIoT",
+      imageUrl: "/milestones/asisten-praktikum.webp",
+      imageAlt: "Suasana praktikum komputer di laboratorium Informatika UMBY.",
       organization: "Laboratorium Informatika UMBY",
       year: "UMBY LAB",
       description: "Mendampingi praktikum jaringan komputer menggunakan simulasi routing MikroTik dan Cisco Packet Tracer, sekaligus menjalankan riset model AIoT berbasis MobileNetV3 sebagai penerima beasiswa Informatika UMBY.",
@@ -100,6 +108,9 @@ export const siteContent: SiteContent = {
     {
       id: "rsud-wonosari",
       title: "Magang Instalasi IT (IT Infrastructure)",
+      imageUrl: "/milestones/rsud-wonosari.webp",
+      imageAlt: "Dokumentasi kegiatan magang di RSUD Wonosari.",
+      imagePosition: "center top",
       organization: "RSUD Wonosari",
       year: "INTERNSHIP",
       description: "Memperkuat fondasi pendidikan kejuruan TKJ melalui pengalaman langsung menangani infrastruktur jaringan lokal (LAN) dan pemeliharaan sistem teknologi informasi rumah sakit.",
