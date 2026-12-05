@@ -1,0 +1,70 @@
+.card {
+  transition: border-color 300ms ease;
+}
+
+.coverImage {
+  filter: grayscale(1);
+  transition: transform 500ms ease, filter 300ms ease;
+}
+
+.title {
+  transition: color 300ms ease;
+}
+
+.arrow {
+  transition: transform 300ms ease;
+}
+
+.card:has(:focus-visible),
+.card[data-pressed="true"] {
+  border-color: var(--accent-neon);
+}
+
+.card:has(:focus-visible) .title,
+.card[data-pressed="true"] .title {
+  color: var(--accent-neon);
+}
+
+.card:has(:focus-visible) .coverImage,
+.card[data-pressed="true"] .coverImage {
+  filter: grayscale(0);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--accent-neon);
+  }
+
+  .card:hover .title {
+    color: var(--accent-neon);
+  }
+
+  .card:hover .coverImage {
+    filter: grayscale(0);
+    transform: scale(1.1);
+  }
+
+  .card:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+@media (hover: none) {
+  .coverImage {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .coverImage,
+  .title,
+  .arrow {
+    transition: none;
+  }
+
+  .card:hover .coverImage,
+  .card:hover .arrow {
+    transform: none;
+  }
+}

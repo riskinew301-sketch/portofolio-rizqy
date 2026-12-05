@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Network, Code2, ArrowRight } from "lucide-react";
+import { Network, Code2 } from "lucide-react";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 
 export const AboutSection: React.FC = () => {
   return (
@@ -20,45 +21,39 @@ export const AboutSection: React.FC = () => {
           {/* Main Narrative Column */}
           <div className="min-w-0 lg:col-span-7 space-y-6 text-zinc-300 leading-relaxed font-sans text-base sm:text-lg">
             <p>
-              Perjalanan teknis saya berawal dari pendidikan kejuruan{" "}
-              <span className="text-zinc-100 font-semibold">Teknik Komputer dan Jaringan (SMK TKJ)</span>,
+              Perjalanan teknis saya berawal dari pendidikan kejuruan Teknik Komputer dan Jaringan{" "}
+              <span className="text-neon font-mono text-sm px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">SMK Muhammadiwah 1 Playen</span>,
               yang diperkuat melalui pengalaman magang di{" "}
-              <span className="text-zinc-100 font-semibold">Instalasi IT RSUD Wonosari</span>{" "}
+              <span className="text-neon font-mono text-sm px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">Instalasi IT RSUD Wonosari</span>{" "}
               dalam menangani infrastruktur jaringan lokal (LAN) dan pemeliharaan sistem rumah sakit secara langsung.
             </p>
             <p>
-              Fondasi infrastruktur tersebut kini saya kembangkan sebagai mahasiswa{" "}
-              <span className="text-zinc-100 font-semibold">
-                penerima beasiswa Informatika di Universitas Mercu Buana Yogyakarta (UMBY)
+              Fondasi infrastruktur tersebut kini saya kembangkan dengan menempuh pendidikan S1 di{" "}
+                <span className="text-neon font-mono text-sm px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">Universitas Mercu Buana Yogyakarta</span>
+                <span className="text-zinc-100 font-semibold">
+              Program Studi Informatika
               </span>{" "}
-              dan{" "}
+              dan Menjadi{" "}
               <span className="text-neon font-mono text-sm px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">
                 Asisten Praktikum Jaringan Komputer
               </span>
-              , mendalami simulasi routing{" "}
-              <span className="text-zinc-100 font-mono text-sm">MikroTik</span> dan{" "}
-              <span className="text-zinc-100 font-mono text-sm">Cisco Packet Tracer</span>{" "}
-              hingga melakukan riset model{" "}
-              <span className="text-zinc-100 font-semibold">AIoT berbasis MobileNetV3</span>.
+              , mendalami simulasi routing MikroTik dan Cisco Packet Tracer hingga melakukan riset model AIoT berbasis MobileNetV3{" "}
             </p>
             <p>
-              Sebagai seorang <em>builder</em> yang memadukan pengembangan perangkat lunak dan{" "}
+              Sebagai seorang builder yang memadukan pengembangan perangkat lunak dan{" "}
               <span className="text-neon font-mono text-sm px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">
                 AI-Assisted Engineering
               </span>
-              , saya juga mengekspresikan sisi kreatif di luar baris kode melalui{" "}
-              <span className="text-zinc-100 font-semibold">penulisan lirik</span> dan{" "}
-              <span className="text-zinc-100 font-semibold">fotografi jalanan berestetika retro</span>—menggabungkan
-              ketelitian logika komputasi dan kepekaan rasa untuk menciptakan solusi digital yang tangguh dan estetik.
+              , saya juga aktif mengembangkan aplikasi web dan mobile menggunakan Next.js, React, Laravel, dan TypeScript. Saya berfokus pada pembuatan solusi digital yang tidak hanya fungsional tetapi juga estetis, dengan mengintegrasikan prinsip desain yang baik dan praktik pengembangan perangkat lunak yang efisien dan juga menggabungkan ketelitian logika komputasi dan kepekaan rasa untuk menciptakan solusi digital yang tangguh dan estetik.
             </p>
           </div>
 
-          {/* Tech Evolution Bridge Timeline Cards */}
+          {/* Tech Evolution Spotlight Cards */}
           <div className="min-w-0 lg:col-span-5 space-y-4">
-            <div className="p-6 border border-zinc-800 bg-zinc-900/50 sharp-card hover:border-zinc-700 transition-colors">
+            <SpotlightCard className="p-3 min-[360px]:p-6">
               <div className="flex items-center justify-between gap-3 mb-3">
                 <span className="font-mono text-xs font-bold uppercase text-zinc-400">
-                  PHASE 1 // NETWORK &amp; INFRASTRUCTURE
+                  NETWORK &amp; INFRASTRUCTURE
                 </span>
                 <Network className="w-5 h-5 shrink-0 text-zinc-400" />
               </div>
@@ -78,16 +73,12 @@ export const AboutSection: React.FC = () => {
                   </span>
                 ))}
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="flex justify-center my-1 text-neon">
-              <ArrowRight className="w-5 h-5 rotate-90 lg:rotate-0" />
-            </div>
-
-            <div className="p-6 border border-neon/50 bg-zinc-900/80 sharp-card">
+            <SpotlightCard className="p-3 min-[360px]:p-6">
               <div className="flex items-center justify-between gap-3 mb-3">
                 <span className="font-mono text-xs font-bold uppercase text-neon">
-                  PHASE 2 // SOFTWARE &amp; AI ENGINEERING
+                  SOFTWARE &amp; AI ENGINEERING
                 </span>
                 <Code2 className="w-5 h-5 shrink-0 text-neon" />
               </div>
@@ -107,7 +98,7 @@ export const AboutSection: React.FC = () => {
                   </span>
                 ))}
               </div>
-            </div>
+            </SpotlightCard>
           </div>
         </div>
       </div>

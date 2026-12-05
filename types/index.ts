@@ -59,16 +59,38 @@ export interface Project {
   collaborators?: TeamCollaborator[];
 }
 
+export type JournalCategory = "Gagasan Produk" | "Riset" | "Catatan Teknis";
+
+export interface JournalSection {
+  id: string;
+  title: string;
+  paragraphs: string[];
+  table?: {
+    caption: string;
+    columns: string[];
+    rows: string[][];
+  };
+}
+
 export interface JournalArticle {
   slug: string;
   title: string;
-  date: string;
-  readTime: string;
   excerpt: string;
-  content: string;
-  category: string;
-  thumbnail: string;
-  styleTag: 'analog' | 'cctv' | 'grainy';
+  category: JournalCategory;
+  status: string;
+  statusNote: string;
+  contribution: string;
+  tags: string[];
+  visual: "product" | "research" | "network";
+  sections: JournalSection[];
+  achievement?: {
+    title: string;
+    description: string;
+  };
+  relatedProject?: {
+    slug: string;
+    title: string;
+  };
 }
 
 export interface SpotifyTrack {

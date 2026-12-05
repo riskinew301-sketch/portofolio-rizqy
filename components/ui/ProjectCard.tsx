@@ -1,92 +1,122 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ExternalLink, Users } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowUpRight, ExternalLink, UserRound, Users } from "lucide-react";
 import { GithubIcon } from "@/components/ui/BrandIcons";
-import { Project } from "@/types";
+import type { Project } from "@/types";
+import { getProjectCover } from "@/lib/project-cover";
+import styles from "./project-card.module.css";
 
 interface ProjectCardProps {
   project: Project;
 }
 
+const hoverQuery = "(hover: hover)";
+const subscribeToHover = (onChange: () => void) => {
+  const media = window.matchMedia(hoverQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+};
+const getHoverSnapshot = () => window.matchMedia(hoverQuery).matches;
+const getServerHoverSnapshot = () => false;
+
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
+  const supportsHover = React.useSyncExternalStore(subscribeToHover, getHoverSnapshot, getServerHoverSnapshot);
+  const caseStudyUrl = `/projects/${project.slug}`;
+  const { src: coverImage, contain: containImage } = getProjectCover(project);
+  const visibleTech = project.techStack.slice(0, 4);
+  const remainingTech = project.techStack.slice(4);
+  const collaborators = project.collaborators ?? [];
+  const isCollaboration = collaborators.length > 1;
+  const headingId = `project-${project.slug}`;
+  const clearPressed = (event: React.PointerEvent<HTMLElement>) => {
+    delete event.currentTarget.dataset.pressed;
+  };
+
   return (
-    <div className="group relative min-w-0 border border-zinc-800 bg-zinc-900/40 p-4 sm:p-6 flex flex-col justify-between transition-all duration-300 hover:border-neon focus-within:border-neon hover:bg-zinc-900/80 sharp-card">
-      <div>
-        {/* Category & Featured Tag */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <span className="font-mono text-xs uppercase tracking-widest text-neon font-semibold">
-            {project.category}
-          </span>
-          <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-zinc-800 bg-zinc-950 text-zinc-400">
-            {project.slug.toUpperCase()}
-          </span>
+    <motion.article
+      aria-labelledby={headingId}
+      tabIndex={-1}
+      data-project-slug={project.slug}
+      className={`relative flex h-full min-w-0 flex-col rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6 ${styles.card}`}
+      whileHover={supportsHover ? { y: -6 } : undefined}
+      whileTap={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 300, damping: 22 }}
+      onPointerDown={(event) => { event.currentTarget.dataset.pressed = "true"; }}
+      onPointerUp={clearPressed}
+      onPointerCancel={clearPressed}
+      onPointerLeave={clearPressed}
+      onLostPointerCapture={clearPressed}
+    >
+      <Link href={caseStudyUrl} aria-labelledby={headingId} className="flex min-w-0 flex-1 flex-col rounded-2xl">
+        <div data-project-cover="" className={`relative aspect-[16/10] w-full overflow-hidden rounded-2xl ${containImage ? "bg-white" : "bg-zinc-800"}`}>
+          <Image
+            src={coverImage}
+            alt={`Cover proyek ${project.title}`}
+            fill
+            sizes="(min-width: 1200px) 510px, (min-width: 768px) calc((100vw - 180px) / 2), (min-width: 640px) calc(100vw - 98px), calc(100vw - 66px)"
+            unoptimized={coverImage.startsWith("https://")}
+            className={`${styles.coverImage} ${containImage ? "object-contain p-5" : "object-cover"}`}
+          />
+          {!containImage && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900/40" />}
         </div>
 
-        {/* Title */}
-        <Link
-          href={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-2 group/title"
-        >
-          <h3 className="font-mono text-xl font-bold text-zinc-100 group-hover/title:text-neon transition-colors">
+        <div className="mt-4 space-y-2">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-neon">
+            {project.category}
+          </p>
+          <h2 id={headingId} className={`font-mono text-lg sm:text-xl font-bold leading-snug text-zinc-100 ${styles.title}`}>
             {project.title}
-          </h3>
-          <ArrowUpRight className="w-4 h-4 shrink-0 text-zinc-500 group-hover/title:text-neon group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-transform" />
-        </Link>
+          </h2>
+          <p className="line-clamp-2 text-sm leading-relaxed text-zinc-400">
+            {project.description}
+          </p>
+        </div>
+      </Link>
 
-        {/* Tagline & Description */}
-        <p className="mt-2 text-sm text-zinc-300 leading-relaxed line-clamp-3">
-          {project.description}
-        </p>
-
-        {/* Collaborators credit if available */}
-        {project.collaborators && project.collaborators.length > 1 && (
-          <div className="mt-4 pt-4 border-t border-zinc-800/80">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-400 mb-2">
-              <Users className="w-3.5 h-3.5 text-neon" />
-              <span className="uppercase tracking-wider font-semibold text-zinc-300">
-                Team Collaboration
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {project.collaborators.map((member, i) => (
-                <div
-                  key={i}
-                  className="px-2 py-1 bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-300"
-                >
-                  <span className="font-semibold text-zinc-100">
-                    {member.name}
-                  </span>
-                  <span className="text-zinc-500 ml-1">({member.role})</span>
-                </div>
-              ))}
-            </div>
-          </div>
+      <div className="mt-5">
+        {collaborators.length > 0 && (
+          <p className="mb-3 flex min-w-0 items-center gap-2 font-mono text-[11px] text-zinc-400">
+            {isCollaboration ? <Users aria-hidden="true" className="size-3.5 shrink-0" /> : <UserRound aria-hidden="true" className="size-3.5 shrink-0" />}
+            <span className="truncate" title={collaborators.map((member) => `${member.name} (${member.role})`).join("; ")}>
+              {isCollaboration ? `Kolaborasi · ${collaborators.length} orang` : collaborators[0].role}
+            </span>
+          </p>
         )}
-      </div>
-
-      <div>
         {/* Tech Stack */}
-        <div className="mt-6 flex flex-wrap gap-1.5">
-          {project.techStack.map((tech, idx) => (
+        <div data-project-tech="" className="flex min-h-12 flex-wrap content-start gap-1.5">
+          {visibleTech.map((tech) => (
             <span
-              key={idx}
-              className="px-2 py-0.5 bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400 group-hover:border-zinc-700 transition-colors"
+              key={tech}
+              title={tech}
+              className="max-w-full truncate rounded-full border border-zinc-700/70 bg-zinc-950/60 px-2.5 py-1 text-[10px] font-mono text-zinc-300"
             >
               {tech}
             </span>
           ))}
+          {remainingTech.length > 0 && (
+            <span
+              title={remainingTech.join(", ")}
+              aria-label={`${remainingTech.length} teknologi lainnya: ${remainingTech.join(", ")}`}
+              className="rounded-full border border-zinc-800 px-2.5 py-1 text-[10px] font-mono text-zinc-400"
+            >
+              +{remainingTech.length}
+            </span>
+          )}
         </div>
 
         {/* Action Links */}
-        <div className="mt-6 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-4 pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
           <Link
-            href={`/projects/${project.slug}`}
+            href={caseStudyUrl}
+            aria-label={`Lihat case study ${project.title}`}
             className="min-h-11 font-mono text-xs uppercase tracking-wider text-neon hover:underline flex items-center gap-1"
           >
-            <span>Read Case Study</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <span>Lihat Case Study</span>
+            <ArrowUpRight aria-hidden="true" className={`size-3.5 ${styles.arrow}`} />
           </Link>
 
           <div className="flex items-center gap-1">
@@ -99,7 +129,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 aria-label={`GitHub: ${project.title}`}
                 title="GitHub Repository"
               >
-                <GithubIcon className="w-4 h-4" />
+                <GithubIcon aria-hidden="true" className="w-4 h-4" />
               </a>
             )}
             {project.liveUrl && (
@@ -111,12 +141,12 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 aria-label={`Live demo: ${project.title}`}
                 title="Live Demo"
               >
-                <ExternalLink className="w-4 h-4" />
+                <ExternalLink aria-hidden="true" className="w-4 h-4" />
               </a>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </motion.article>
   );
 };

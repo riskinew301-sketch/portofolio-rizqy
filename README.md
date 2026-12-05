@@ -34,3 +34,17 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Journal content
+
+The `/journal` archive uses the approved individual writings in `data/journal.ts`.
+`data/content.ts` exposes the same records through `siteContent.journalArticles`.
+
+- Each article includes its category, contribution, work status, topic tags, and structured sections. A section can include a captioned table.
+- Keep selection achievements separate from publication status. Laba Pintar was one of 500 selected papers in a selection with more than 2,000 **applicants**, according to the author; this is not a paper-submission count, rank, or journal/proceedings publication claim.
+- The MobileNetV3/CLAHE article is a research plan, not completed experimental results. The VLAN article describes the author's completed Packet Tracer simulation, not a physical-device benchmark.
+- Do not add unverified publication dates, metrics, private source-document paths, credentials, or original PDFs. Reading time is calculated from article text at approximately 200 words per minute in `lib/journal.ts`.
+- The client archive supports combined topic/search filtering and a native dialog reader with keyboard dismissal, focus return, background scroll locking, and a scrollable table on narrow screens.
+- Topic visuals are local SVG illustrations, not screenshots or measured research data. Reduced-motion preferences disable card movement.
+
+After editing Journal content or components, run `node --test tests/journal.test.mjs`, `npm run build`, `npx tsc --noEmit`, and targeted ESLint for `app/journal`, `data/journal.ts`, `data/content.ts`, `lib/journal.ts`, `types/index.ts`, and `tests/journal.test.mjs`. The unit tests use Node's built-in runner and the existing TypeScript dependency. Smoke-test search/reset, all three readers, Escape/focus return, the VLAN table, and the Laba Pintar case-study link on desktop and mobile widths.

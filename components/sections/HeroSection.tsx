@@ -88,13 +88,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready = true }) => {
           </motion.div>
         </motion.div>
       </div>
-
-      {/* Streetwear / Cyber Aesthetic Corner Grid Indicator */}
-      <div className="absolute bottom-4 right-6 hidden lg:flex items-center gap-4 font-mono text-[10px] text-zinc-500 uppercase tracking-widest pointer-events-none z-10">
-        <span>EST. 2026 // UMBY INFORMATICS</span>
-        <span>•</span>
-        <span>NETWORKING TO SOFTWARE</span>
-      </div>
     </section>
   );
 };

@@ -1,4 +1,5 @@
 import { NavigationItem, SiteContent } from "@/types";
+import { journalArticles } from "@/data/journal";
 
 export const navigationLinks: NavigationItem[] = [
   { name: "HOME", href: "/" },
@@ -50,7 +51,7 @@ export const siteContent: SiteContent = {
     fullNameWithTitle: "Rizqy Naufal Pradana",
     role: "Software & Network Engineer | Google Student Ambassador 2026",
     headline: "Software & Network Engineer | Google Student Ambassador 2026",
-    bio: "Mahasiswa penerima beasiswa Informatika di UMBY yang berfokus pada arsitektur jaringan komputer, pengembangan perangkat lunak, dan AI-assisted engineering. Berawal dari SMK TKJ dan pengalaman magang IT di RSUD Wonosari, kini aktif sebagai Asisten Praktikum Jaringan Komputer (MikroTik & Packet Tracer) sekaligus periset AIoT berbasis MobileNetV3—memadukan ketelitian logika sistem dengan kepekaan menulis lirik dan fotografi jalanan berestetika retro.",
+    bio: "Mahasiswa penerima beasiswa di Program Studi Informatika Uiversitas Mercu Buana Yogyakarta yang berfokus pada arsitektur jaringan komputer, pengembangan perangkat lunak, dan AI-assisted engineering. Berawal dari SMK TKJ dan pengalaman magang IT di RSUD Wonosari, kini menempuh Pendidikan S1 dan aktif sebagai Asisten Praktikum Jaringan Komputer (MikroTik & Packet Tracer) sekaligus periset AIoT berbasis MobileNetV3 memadukan ketelitian logika sistem dengan Pemecahan masalah guna mencapai solusi inovatif.",
     location: "Yogyakarta, Indonesia",
     email: "riskinew301@gmail.com",
     github: "https://github.com/riskinew301-sketch",
@@ -315,41 +316,7 @@ export const siteContent: SiteContent = {
       ],
     },
   ],
-  journalArticles: [
-    {
-      slug: "menembus-gsa-2026",
-      title: "Di Balik Layar Seleksi Google Student Ambassador 2026: 1 dari 81.000+",
-      date: "14 Juli 2026",
-      readTime: "6 min read",
-      category: "Leadership & Career",
-      excerpt: "Bagaimana latar belakang dari teknisi jaringan SMK TKJ hingga Informatika UMBY membentuk strategi kepemimpinan dalam tahapan seleksi global Google.",
-      content: "Seleksi Google Student Ambassador 2026 menjadi salah satu momen penentu dalam perjalanan karier teknis saya. Berawal dari kebiasaan melakukan routing Mikrotik dan konfigurasi jaringan semasa SMK TKJ, saya belajar bahwa arsitektur sistem selalu dimulai dari pondasi yang kokoh. Dalam artikel ini, saya membagikan bagaimana memadukan technical skill di pemrograman dan kemampuan komunikasi kepemimpinan...",
-      thumbnail: "/journal/gsa-analog.png",
-      styleTag: "analog",
-    },
-    {
-      slug: "transisi-tkj-ke-software-engineering",
-      title: "Dari RouterOS ke React: Evolusi Pola Pikir dari Hardware ke Software",
-      date: "28 Juni 2026",
-      readTime: "5 min read",
-      category: "Technical Architecture",
-      excerpt: "Mengapa pemahaman mendalam tentang OSI Layer dan TCP/IP memberi keuntungan tidak adil saat merancang aplikasi web modern yang scalabel.",
-      content: "Banyak frontend developer yang memulai langsung dari browser. Namun bagi saya yang dibesarkan oleh kabel UTP, crimping tool, dan terminal RouterOS Mikrotik, internet adalah paket data yang melewati rute fisik. Saat mendalami PL/SQL, Java, dan React di UMBY, pemahaman tentang latensi, bandwidth, dan state management menjadi jauh lebih intuitif...",
-      thumbnail: "/journal/routeros-cctv.png",
-      styleTag: "cctv",
-    },
-    {
-      slug: "eksplorasi-data-science-publik",
-      title: "Membongkar Dataset Publik: Analisis Pola Kecepatan Internet di Pulau Jawa",
-      date: "10 Mei 2026",
-      readTime: "8 min read",
-      category: "Data Science",
-      excerpt: "Eksplorasi data science independen menggunakan dataset telekomunikasi publik dan visualisasi interaktif dengan Python & Next.js.",
-      content: "Dalam proyek riset mandiri ini, saya menganalisis persebaran infrastruktur jaringan dan rata-rata throughput koneksi di kota-kota pelajar di Pulau Jawa. Menggunakan teknik ekstraksi data modern dan pemrosesan statistik untuk mengidentifikasi anomali konektivitas...",
-      thumbnail: "/journal/data-grainy.png",
-      styleTag: "grainy",
-    },
-  ],
+  journalArticles,
   defaultMusicFavorites: [
     "FSTVLST",
     "The Adams",

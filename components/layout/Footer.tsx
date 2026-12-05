@@ -161,10 +161,10 @@ export const Footer: React.FC = () => {
           {/* Identity */}
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon font-bold">
-              <span>SYSTEM ARCHIVE // RIZQY NAUFAL PRADANA</span>
+              <span>// RIZQY NAUFAL PRADANA</span>
             </div>
             <p className="font-mono text-xs text-zinc-500 uppercase tracking-wider">
-              SOFTWARE &amp; NETWORK ENGINEER // AI-ASSISTED ENGINEERING // GOOGLE STUDENT AMBASSADOR 2026 // UMBY INFORMATICS
+              SOFTWARE &amp; NETWORK ENGINEER // AI-ASSISTED ENGINEERING // GOOGLE STUDENT AMBASSADOR 2026
             </p>
           </div>
 
