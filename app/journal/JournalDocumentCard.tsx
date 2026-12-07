@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { OrbitCard } from "@/components/ui/orbit-card";
+import { ShinyButton } from "@/components/ui/shiny-button";
 import type { JournalArticle } from "@/types";
 
 interface JournalDocumentCardProps {
@@ -46,18 +47,19 @@ export function JournalDocumentCard({ article, motionEnabled }: JournalDocumentC
             </Link>
           )}
         </div>
-        <div className="flex shrink-0 flex-col items-start gap-2 md:items-end md:pt-1">
-          <a
-            href={article.documentUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Buka dokumen: ${article.title} (Google Drive, tab baru)`}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-neon/50 bg-black/40 px-4 py-3 font-mono text-xs font-semibold text-neon transition-colors hover:border-neon hover:bg-black/60 motion-reduce:transition-none"
-          >
-            Buka dokumen
-            <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-          </a>
-          <span className="text-xs text-zinc-200">Google Drive · tab baru</span>
+        <div className="flex shrink-0 flex-col items-start gap-2 md:items-end md:pt-1 max-sm:items-stretch">
+          <ShinyButton asChild className="sharp-card max-sm:w-full">
+            <a
+              href={article.documentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Buka dokumen: ${article.title} (Google Drive, tab baru)`}
+            >
+              <span>Buka dokumen</span>
+              <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+            </a>
+          </ShinyButton>
+          <span className="text-xs text-zinc-200 max-sm:text-center">Google Drive · tab baru</span>
         </div>
       </div>
     </OrbitCard>

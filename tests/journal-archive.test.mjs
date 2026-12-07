@@ -7,7 +7,7 @@ import ts from "typescript";
 
 const root = new URL("../", import.meta.url);
 const externals = Object.fromEntries([
-  "react", "react/jsx-runtime", "motion/react", "lucide-react", "clsx", "tailwind-merge", "gsap",
+  "react", "react/jsx-runtime", "motion/react", "lucide-react", "clsx", "tailwind-merge", "gsap", "@radix-ui/react-slot",
 ].map((name) => [name, import.meta.resolve(name)]));
 // Native Node ESM needs Next's file extension, unlike the application bundler.
 externals["next/link"] = import.meta.resolve("next/link.js");
@@ -32,6 +32,11 @@ const pixelHeadlineURL = await sourceURL("components/ui/pixel-headline.tsx", {
   "@/lib/utils": utilsURL,
 });
 const motionPreferenceURL = await sourceURL("lib/use-prefers-reduced-motion.ts");
+const shinyButtonURL = await sourceURL("components/ui/shiny-button.tsx", {
+  "@/lib/utils": utilsURL,
+  "@/lib/use-prefers-reduced-motion": motionPreferenceURL,
+  "./shiny-button.module.css": `data:text/javascript,${encodeURIComponent('export default { button: "shiny-button" };')}`,
+});
 const orbitCardSource = (await readFile(new URL("components/ui/orbit-card.tsx", root), "utf8"))
   .replace('import "./orbit-card-utils/orbit-card.css";', "");
 const orbitCardURL = await sourceURL("components/ui/orbit-card.tsx", {
@@ -40,12 +45,17 @@ const orbitCardURL = await sourceURL("components/ui/orbit-card.tsx", {
 }, orbitCardSource);
 const documentCardURL = await sourceURL("app/journal/JournalDocumentCard.tsx", {
   "@/components/ui/orbit-card": orbitCardURL,
+  "@/components/ui/shiny-button": shinyButtonURL,
 });
 const { JournalDocumentCard } = await import(documentCardURL);
+const filterPillsURL = await sourceURL("components/ui/filter-pills.tsx", {
+  "./filter-pills.module.css": `data:text/javascript,${encodeURIComponent('export default { group: "filter-group", pill: "filter-pill", label: "filter-label", count: "filter-count" };')}`,
+});
 const archiveAliases = {
   "@/lib/journal": await sourceURL("lib/journal.ts"),
   "@/lib/use-hydrated": await sourceURL("lib/use-hydrated.ts"),
   "@/components/ui/pixel-headline": pixelHeadlineURL,
+  "@/components/ui/filter-pills": filterPillsURL,
   "./JournalDocumentCard": documentCardURL,
 };
 const { JournalArchive } = await import(await sourceURL("app/journal/JournalArchive.tsx", archiveAliases));
@@ -56,6 +66,7 @@ const plain = (html) => html.replace(/<[^>]*>/gu, " ").replace(/\s+/gu, " ").tri
 test("The real archive renders all three summaries directly, without panels or a modal", () => {
   const html = render();
   assert.match(html, /<h1\b[^>]*data-pixel-headline=/u);
+  assert.match(html, /<p class="font-mono text-xs uppercase tracking-widest text-neon">Journal<\/p>/u);
   assert.match(html, /<span class="sr-only">Catatan &amp; Eksplorasi<\/span>/u);
   assert.ok((html.match(/data-pixel="true"/gu) ?? []).length > 0);
   assert.equal((html.match(/data-journal-document=/gu) ?? []).length, 3);
@@ -173,6 +184,40 @@ test("Document links work in initial HTML while search and filters wait for hydr
   assert.equal((html.match(/<button[^>]*disabled=""/gu) ?? []).length, new Set(articles.map((article) => article.category)).size + 1);
   assert.match(html, /aria-pressed="true"/u);
   assert.match(html, /role="status"/u);
+});
+
+test("Every document link reuses Home's square shiny treatment without changing its content or native behavior", () => {
+  const html = render();
+  const links = [...html.matchAll(/<a\b(?=[^>]*data-shiny-button="")[^>]*>[\s\S]*?<\/a>/gu)].map((match) => match[0]);
+  assert.equal(links.length, articles.length);
+  for (const link of links) {
+    assert.match(link, /class="shiny-button sharp-card max-sm:w-full"/u);
+    assert.match(link, /--shiny-radius:0px/u);
+    assert.match(link, /--shiny-duration:3s/u);
+    assert.match(link, /--shiny-fill:#141416/u);
+    assert.match(link, /--shiny-label:#e4e4e7/u);
+    assert.match(link, /data-shiny-speckle="true"/u);
+    assert.match(link, /data-shiny-sheen="true"/u);
+    assert.match(link, /data-reduced-motion="true"/u);
+    assert.match(link, /<span>Buka dokumen<\/span>/u);
+    assert.match(link, /aria-hidden="true"/u);
+    assert.doesNotMatch(link, /<button\b|onClick|type="button"|Get Started/u);
+  }
+});
+
+test("Journal category pills keep their counts, one selected filter, and the real result target", () => {
+  const html = render();
+  const group = html.match(/<div role="group" aria-label="Filter kategori catatan"[^>]*>([\s\S]*?)<\/div>/u)?.[1] ?? "";
+  const buttons = [...group.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gu)];
+
+  assert.equal(buttons.length, 4);
+  assert.equal((group.match(/aria-pressed="true"/gu) ?? []).length, 1);
+  for (const [, attributes, content] of buttons) {
+    assert.match(attributes, /aria-controls="journal-results"/u);
+    const value = attributes.match(/value="([^"]+)"/u)?.[1];
+    const count = value === "Semua" ? articles.length : articles.filter((article) => article.category === value).length;
+    assert.ok(content.includes(`<span class="filter-count">${count}</span>`));
+  }
 });
 
 test("Empty archives keep the reset state and no broken document links", () => {

@@ -80,7 +80,6 @@ html {
   --color-ring: #00FF00;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  /* Accordion open/close animation */
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
 }
@@ -134,7 +133,6 @@ dialog::backdrop {
   }
 }
 
-/* Custom Grainy / Noise Overlay for Analog & Streetwear Vibe */
 .bg-grainy {
   background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
   background-size: 24px 24px;
@@ -153,17 +151,14 @@ dialog::backdrop {
   mix-blend-mode: overlay;
 }
 
-/* CCTV Style Filter */
 .filter-cctv {
   filter: grayscale(100%) contrast(140%) brightness(90%);
 }
 
-/* Analog Grainy Filter */
 .filter-analog {
   filter: sepia(35%) contrast(115%) brightness(95%) saturate(85%);
 }
 
-/* Sharp Corners Rule (Border Radius 0) */
 .sharp-card {
   border-radius: 0px !important;
 }
@@ -202,15 +197,30 @@ dialog::backdrop {
   }
 }
 
+/* Two complete cards on portrait tablets; desktop keeps its three-card layout. */
+@media (768px <= width < 1024px) {
+  .milestone-card {
+    flex-basis: calc((100% - 1.25rem) / 2);
+  }
+}
+
 .milestone-card-media {
   position: relative;
+  width: 100%;
+  aspect-ratio: 1.35;
+  margin-bottom: 1.5rem;
+  border-radius: 1.9rem;
+}
+
+/* Clip only the photo, not the overlapping notch or its keyboard focus ring.
+   Sharing the old rounded clip left an antialiased photo seam at the corner. */
+.milestone-card-visual {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  width: 100%;
-  aspect-ratio: 1.35;
-  margin-bottom: 1.5rem;
   overflow: hidden;
   color: rgb(161 161 170 / 0.9);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
@@ -223,7 +233,7 @@ dialog::backdrop {
     radial-gradient(circle at 20% 20%, rgb(0 255 0 / 0.12), transparent 34%),
     linear-gradient(120deg, #111113, #18181b 52%, #0d0d0f);
   background-size: 1.25rem 1.25rem, auto, auto;
-  border-radius: 1.9rem;
+  border-radius: inherit;
 }
 
 .milestone-card[data-active="true"] .milestone-card-image {
@@ -243,7 +253,7 @@ dialog::backdrop {
   height: 2rem;
 }
 
-.milestone-card-media > span:not(.milestone-card-year) {
+.milestone-card-visual > span:not(.milestone-card-year) {
   line-height: 1.3;
 }
 
@@ -287,6 +297,12 @@ dialog::backdrop {
   background: #27272a;
   border-radius: 9999px;
   rotate: 0deg;
+  text-decoration: none;
+}
+
+.milestone-card-notch-icon:focus-visible {
+  outline: 2px solid var(--accent-neon);
+  outline-offset: 4px;
 }
 
 .milestone-card[data-active="true"] .milestone-card-notch-icon {
@@ -332,7 +348,6 @@ dialog::backdrop {
   }
 }
 
-/* Hide scrollbar for carousel containers */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }

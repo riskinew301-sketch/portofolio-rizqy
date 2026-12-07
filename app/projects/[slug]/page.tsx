@@ -92,7 +92,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
           </p>
         </div>
 
-        <header data-case-study-hero="" className="grid min-w-0 items-center gap-6 rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:gap-8 sm:p-6 lg:grid-cols-2 lg:p-8">
+        <header data-case-study-hero="" className="grid min-w-0 items-center gap-6 rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:gap-8 sm:p-6 lg:grid-cols-2 lg:p-8 md:max-lg:grid-cols-2 md:max-lg:gap-6">
           <div className="min-w-0 space-y-5 lg:order-first">
             <span className="inline-block max-w-full rounded-full border border-neon/25 bg-neon/10 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-neon sm:text-xs">
               {project.category}
@@ -130,12 +130,12 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
               )}
             </div>
           </div>
-          <div data-case-study-cover="" className={`relative order-first aspect-[16/10] min-w-0 overflow-hidden rounded-2xl lg:order-last ${cover.contain ? "bg-white" : "bg-zinc-800"}`}>
+          <div data-case-study-cover="" className={`relative order-first aspect-[16/10] min-w-0 overflow-hidden rounded-2xl lg:order-last md:max-lg:order-last ${cover.contain ? "bg-white" : "bg-zinc-800"}`}>
             <Image
               src={cover.src}
               alt={project.slug === "laba-pintar" ? "Ilustrasi finansial untuk proyek Laba Pintar" : `Cover proyek ${project.title}`}
               fill
-              sizes="(min-width: 1200px) 527px, (min-width: 1024px) calc((100vw - 146px) / 2), (min-width: 640px) calc(100vw - 98px), calc(100vw - 66px)"
+              sizes="(min-width: 1200px) 527px, (min-width: 1024px) calc((100vw - 146px) / 2), (min-width: 768px) calc((100vw - 122px) / 2), (min-width: 640px) calc(100vw - 98px), calc(100vw - 66px)"
               loading="eager"
               unoptimized={cover.src.startsWith("https://")}
               className={cover.contain ? "object-contain p-6 sm:p-8" : "object-cover"}
@@ -150,7 +150,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
               <Layers aria-hidden="true" className="size-4 shrink-0 text-neon" />
               Dalam Case Study Ini
             </h2>
-            <ol className="mt-4 space-y-1">
+            <ol className="mt-4 space-y-1 sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:gap-x-4 sm:max-lg:space-y-0">
               {sections.map((section, index) => (
                 <li key={index}>
                   <a href={`#story-section-${index}`} className="flex min-h-11 items-start gap-3 rounded-xl px-2 py-3 font-mono text-[11px] leading-relaxed text-zinc-400 transition-colors hover:bg-zinc-800/50 hover:text-neon motion-reduce:transition-none">

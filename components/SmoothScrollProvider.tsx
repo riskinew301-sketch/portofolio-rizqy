@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactLenis } from 'lenis/react';
+import { MotionConfig } from 'framer-motion';
 import React from 'react';
 
 interface SmoothScrollProviderProps {
@@ -9,8 +10,10 @@ interface SmoothScrollProviderProps {
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   return (
-    <ReactLenis root options={{ respectReducedMotion: false }}>
-      {children}
-    </ReactLenis>
+    <MotionConfig reducedMotion="user">
+      <ReactLenis root options={{ respectReducedMotion: true }}>
+        {children}
+      </ReactLenis>
+    </MotionConfig>
   );
 }

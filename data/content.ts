@@ -47,7 +47,7 @@ export const siteContent: SiteContent = {
     fullNameWithTitle: "Rizqy Naufal Pradana",
     role: "Software & Network Engineer | Google Student Ambassador 2026",
     headline: "Software & Network Engineer | Google Student Ambassador 2026",
-    bio: "Mahasiswa penerima beasiswa di Program Studi Informatika Uiversitas Mercu Buana Yogyakarta yang berfokus pada arsitektur jaringan komputer, pengembangan perangkat lunak, dan AI-assisted engineering. Berawal dari SMK TKJ dan pengalaman magang IT di RSUD Wonosari, kini menempuh Pendidikan S1 dan aktif sebagai Asisten Praktikum Jaringan Komputer (MikroTik & Packet Tracer) sekaligus periset AIoT berbasis MobileNetV3 memadukan ketelitian logika sistem dengan Pemecahan masalah guna mencapai solusi inovatif.",
+    bio: "Mahasiswa penerima beasiswa di Program Studi Informatika Universitas Mercu Buana Yogyakarta yang berfokus pada arsitektur jaringan komputer, pengembangan perangkat lunak, dan AI-assisted engineering. Berawal dari SMK TKJ dan pengalaman magang IT di RSUD Wonosari, kini menempuh Pendidikan S1 dan aktif sebagai Asisten Praktikum Jaringan Komputer (MikroTik & Packet Tracer) sekaligus periset AIoT berbasis MobileNetV3 memadukan ketelitian logika sistem dengan Pemecahan masalah guna mencapai solusi inovatif.",
     location: "Yogyakarta, Indonesia",
     email: "riskinew301@gmail.com",
     github: "https://github.com/riskinew301-sketch",
@@ -189,7 +189,7 @@ export const siteContent: SiteContent = {
         "Vite",
       ],
       githubUrl: "https://github.com/rizqynaufal/pariwisata-diy",
-      liveUrl: "https://jogjagems.onrender.com/",
+      liveUrl: "https://jogjagems.my.id",
       featured: true,
       coverImage: "/projects/pariwisata-diy-cover.jpg",
       screenshots: [
@@ -221,10 +221,8 @@ export const siteContent: SiteContent = {
       githubUrl: "https://github.com/riskinew301-sketch/laba-pintar-apps",
       liveUrl: "https://riskinew301-sketch.github.io/laba-pintar-apps/index.html",
       featured: true,
-      coverImage: "/projects/laba-pintar-cover.png",
-      screenshots: [
-        "/projects/laba-pintar-cover.png",
-      ],
+      coverImage: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80",
+      screenshots: [],
       collaborators: [
         {
           name: "Rizqy Naufal Pradana",
@@ -308,6 +306,34 @@ export const siteContent: SiteContent = {
         {
           name: "Afriza Marshal Verdiasta",
           role: "Livewire Interactive Features Developer",
+        },
+      ],
+    },
+    {
+      slug: "bot-wa-stiker-audio",
+      title: "Bot WA Stiker Audio",
+      tagline: "Bot WhatsApp untuk stiker gambar/video dan eksperimen stiker bersuara dengan audio custom.",
+      description: "Bot WhatsApp berbasis Node.js dan FFmpeg untuk konversi gambar/video ke WebP, ekstraksi audio video, serta alur stiker bersuara dengan voice note custom.",
+      fullDescription: "Bot WA Stiker Audio adalah proyek personal untuk membuat stiker langsung dari percakapan WhatsApp. Pengguna mengirim atau membalas gambar/video dengan perintah bot, lalu media diproses menjadi stiker WebP. Proyek ini juga mengeksplorasi pesan stiker bersuara melalui integrasi WhatsApp Web nonresmi.\n\n[KEBUTUHAN & TUJUAN]\nPembuatan stiker dari gambar, video, dan rekaman suara membutuhkan beberapa langkah konversi. Bot ini menyatukan alur tersebut melalui perintah chat, dengan pembatasan ukuran, durasi, dan waktu pemrosesan media.\n\n[FITUR UTAMA]\n1. Stiker Gambar & Video: Perintah `!sticker` memproses media dari caption atau pesan yang dibalas, lalu mengirim hasil WebP statis atau animasi.\n2. Stiker Bersuara: Perintah `!soundsticker` menggabungkan stiker dan audio dalam satu pesan. Audio diambil dari video jika tersedia, atau menggunakan audio default.\n3. Audio Custom Dua Pesan: Perintah `!soundsticker custom` menyimpan pilihan media per chat dan pengirim, lalu menunggu audio atau voice note berikutnya selama 2 menit. Pilihan dapat dibatalkan melalui `!cancel`.\n\n[ARSITEKTUR & IMPLEMENTASI]\n• Runtime & Transport: Node.js dengan JavaScript ES Modules dan `@pontalabs/baileys` untuk koneksi WhatsApp Web serta penautan akun melalui QR terminal.\n• Pemrosesan Media: FFmpeg dan FFprobe menangani konversi WebP, ekstraksi audio video, serta encoding Ogg/Opus mono 48 kHz dengan batas durasi.\n• Pemisahan Modul: Parser perintah, konversi media, status audio yang menunggu, pembatasan unduhan, dan koneksi WhatsApp dipisahkan ke modul tersendiri.\n• Observabilitas Lokal: Express menyediakan endpoint `/health` pada loopback untuk status koneksi, sementara Pino mencatat aktivitas dan kegagalan proses.\n\n[PENGENDALIAN SUMBER DAYA]\n• Unduhan media dibatasi hingga 16 MiB, dengan batas output tersendiri untuk stiker biasa dan stiker bersuara.\n• Konversi mencoba beberapa pengaturan kualitas dan resolusi agar hasil memenuhi batas ukuran. File WebP yang sudah jadi hanya diperiksa ukuran byte-nya.\n• Subproses konversi memiliki timeout 45 detik dan file sementara dibersihkan setelah digunakan.\n• Pemrosesan memakai satu batch pesan pada satu waktu; batch baru saat bot sibuk diabaikan. Mekanisme ini ditujukan untuk eksperimen lokal.\n\n[VERIFIKASI & BATASAN]\nPengujian lokal mencakup parser perintah, batas unduhan, pemilihan audio per chat/pengirim, kedaluwarsa pilihan, struktur WebP animasi, pemotongan Opus, serta ekstraksi audio video.\n\nPemutaran, penyimpanan, dan penerusan stiker bersuara bergantung pada dukungan versi aplikasi WhatsApp penerima dan belum dijamin lintas perangkat. Bot memakai integrasi WhatsApp Web nonresmi dan dijalankan lokal; repositori menyediakan source code serta panduan menjalankannya.",
+      category: "Automation / WhatsApp Bot",
+      techStack: [
+        "Node.js",
+        "JavaScript",
+        "FFmpeg",
+        "Baileys",
+        "Express 5",
+        "FFprobe",
+        "Ogg/Opus",
+        "Node Test Runner",
+      ],
+      githubUrl: "https://github.com/riskinew301-sketch/bot-wa-stiker-audio",
+      featured: true,
+      coverImage: "/projects/bot-wa-stiker-audio-cover.webp",
+      screenshots: [],
+      collaborators: [
+        {
+          name: "Rizqy Naufal Pradana",
+          role: "Solo Developer",
         },
       ],
     },

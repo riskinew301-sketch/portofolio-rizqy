@@ -12,14 +12,7 @@ import { Button } from "@/components/ui/button";
 import { siteContent } from "@/data/content";
 import { ShieldCheck, ExternalLink, Award } from "lucide-react";
 
-/**
- * CertificateAccordion — adapted from 21st.dev accordion-03
- * Displays professional certifications with split-panel layout:
- *  Left → description, issuer badge, credential link
- *  Right → stylized certificate preview card
- *
- * Themed for zinc-950 dark mode with cyan-400 accents and softly rounded surfaces.
- */
+// Adapted from 21st.dev accordion-03 with the portfolio's credential records.
 export function CertificateAccordion() {
   const certs = siteContent.certifications;
 
@@ -37,7 +30,6 @@ export function CertificateAccordion() {
             value={cert.id}
             className="relative border-b border-zinc-800 last:border-b-0"
           >
-            {/* ── Trigger Row ── */}
             <AccordionTrigger className="px-4 sm:px-6 hover:no-underline group cursor-pointer gap-3">
               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                 <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-zinc-800 bg-zinc-100 p-1.5 text-zinc-400 transition-colors group-data-[state=open]:border-neon group-data-[state=open]:text-neon group-hover:border-zinc-700">
@@ -69,10 +61,8 @@ export function CertificateAccordion() {
               </div>
             </AccordionTrigger>
 
-            {/* ── Expandable Content (split-panel) ── */}
             <AccordionContent className="text-zinc-300 w-full">
               <div className="grid md:grid-cols-2">
-              {/* Left Panel: Description + CTA */}
               <div className="min-w-0 px-4 sm:px-6 space-y-5 pb-6">
                 <p className="text-sm leading-relaxed">
                   Sertifikat ini diterbitkan oleh{" "}
@@ -107,7 +97,6 @@ export function CertificateAccordion() {
                 </Button>}
               </div>
 
-              {/* Right Panel: Certificate Preview Card */}
               <div className="min-w-0 border-t md:border-t-0 md:border-l border-zinc-800 bg-zinc-900/30 flex items-center justify-center p-4 sm:p-6">
                 {cert.imageUrl ? (
                   <div className="group/cert relative aspect-[4/3] w-full max-w-[380px] overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">

@@ -25,7 +25,7 @@ export function ScrollToTop() {
       title={uiContent.navigation.backToTop}
       onClick={() => {
         if (lenis) lenis.scrollTo(0);
-        else window.scrollTo({ top: 0, behavior: "smooth" });
+        else window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
         document.getElementById("main-content")?.focus({ preventScroll: true });
       }}
       className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex size-12 items-center justify-center border border-neon/50 bg-zinc-950/95 text-neon shadow-lg transition-colors hover:bg-neon hover:text-zinc-950 sm:right-6"

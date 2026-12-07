@@ -58,3 +58,13 @@
     transition: none;
   }
 }
+
+/* A paused motion path can retain its old geometry after orientation changes.
+   Contain decorative dots locally, not by hiding overflow on the whole page.
+   Keep room for their border glow and leave the card's own outline intact. */
+@media (width < 1024px) {
+  .orbit-card {
+    overflow: clip;
+    overflow-clip-margin: 0.5rem;
+  }
+}

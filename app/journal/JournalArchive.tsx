@@ -7,6 +7,7 @@ import type { JournalArticle } from "@/types";
 import { filterJournalArticles } from "@/lib/journal";
 import { useHydrated } from "@/lib/use-hydrated";
 import { PixelHeadline } from "@/components/ui/pixel-headline";
+import { FilterPills } from "@/components/ui/filter-pills";
 import { JournalDocumentCard } from "./JournalDocumentCard";
 
 export function JournalArchive({ articles }: { articles: JournalArticle[] }) {
@@ -51,9 +52,8 @@ export function JournalArchive({ articles }: { articles: JournalArticle[] }) {
     <div ref={archiveRef} className="w-full min-h-screen border-b border-zinc-800 bg-zinc-950 px-4 py-14 text-zinc-100 sm:px-6 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-6xl space-y-8 sm:space-y-10 lg:space-y-12">
         <header className="space-y-4 border-b border-zinc-800 pb-6 sm:pb-8">
-          <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon">
-            <span aria-hidden="true" className="size-2 rounded-full bg-neon" />
-            Journal <span className="text-zinc-600">/</span> {String(articles.length).padStart(2, "0")} catatan
+          <p className="font-mono text-xs uppercase tracking-widest text-neon">
+            Journal
           </p>
           <PixelHeadline
             text="Catatan & Eksplorasi"
@@ -83,32 +83,18 @@ export function JournalArchive({ articles }: { articles: JournalArticle[] }) {
                 />
               </div>
             </div>
-            <div role="group" aria-label="Filter kategori catatan" className="flex flex-wrap items-center gap-2">
-              {categories.map((item) => {
-                const count = item === "Semua" ? articles.length : articles.filter((article) => article.category === item).length;
-                const selected = item === category;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    disabled={!hydrated}
-                    onClick={() => setCategory(item)}
-                    aria-pressed={selected}
-                    aria-controls="journal-results"
-                    className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-3 py-2.5 text-left font-mono text-xs transition-colors sm:px-3.5 ${
-                      selected
-                        ? "border-neon bg-neon/10 font-bold text-neon"
-                        : "border-zinc-800 bg-zinc-900/40 text-zinc-400 hover:border-zinc-700 hover:text-zinc-100"
-                    }`}
-                  >
-                    <span>{item}</span>
-                    <span className={`rounded-full border px-1.5 py-0.5 text-[10px] ${selected ? "border-neon/40" : "border-zinc-800 text-zinc-500"}`}>
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <FilterPills
+              label="Filter kategori catatan"
+              controls="journal-results"
+              value={category}
+              onValueChange={setCategory}
+              disabled={!hydrated}
+              options={categories.map((item) => ({
+                value: item,
+                label: item,
+                count: item === "Semua" ? articles.length : articles.filter((article) => article.category === item).length,
+              }))}
+            />
           </div>
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
             <p role="status" className="font-mono text-xs text-zinc-400">{filteredArticles.length} / {articles.length} catatan ditampilkan</p>

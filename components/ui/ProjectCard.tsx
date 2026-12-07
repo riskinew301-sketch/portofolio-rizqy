@@ -41,7 +41,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
       aria-labelledby={headingId}
       tabIndex={-1}
       data-project-slug={project.slug}
-      className={`relative flex h-full min-w-0 flex-col rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6 ${styles.card}`}
+      className={`relative flex h-full min-w-0 flex-col rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6 md:max-lg:p-5 ${styles.card}`}
       whileHover={supportsHover ? { y: -6 } : undefined}
       whileTap={{ y: -6 }}
       transition={{ type: "spring", stiffness: 300, damping: 22 }}
@@ -86,7 +86,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
             </span>
           </p>
         )}
-        {/* Tech Stack */}
         <div data-project-tech="" className="flex min-h-12 flex-wrap content-start gap-1.5">
           {visibleTech.map((tech) => (
             <span
@@ -108,7 +107,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
           )}
         </div>
 
-        {/* Action Links */}
         <div className="mt-4 pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
           <Link
             href={caseStudyUrl}

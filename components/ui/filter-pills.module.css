@@ -1,0 +1,126 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.25rem;
+  background: #18181b;
+  border: 2px solid #3f3f46;
+  border-radius: 1.75rem;
+}
+
+.pill {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.5rem 0.875rem;
+  color: #d4d4d8;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  background: transparent;
+  border: 0;
+  border-radius: 9999px;
+  transition: color 180ms ease;
+}
+
+.pill::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  /* A hovered/focused option glows without overpowering the open filter. */
+  background: color-mix(in srgb, var(--accent-neon) 62%, #18181b);
+  border-radius: inherit;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    background-color 220ms ease,
+    opacity 220ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The open filter gets the full neon color; preview states use the dimmer color above. */
+.pill[aria-pressed="true"]::before {
+  background: var(--accent-neon);
+}
+
+/* Selection stays lit independently of the hover/focus preview. */
+.pill[aria-pressed="true"],
+.pill:focus-visible:not(:disabled),
+.pill:active:not(:disabled) {
+  color: #09090b;
+}
+
+.pill[aria-pressed="true"]::before,
+.pill:focus-visible:not(:disabled)::before,
+.pill:active:not(:disabled)::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover:not(:disabled) {
+    color: #09090b;
+  }
+
+  .pill:hover:not(:disabled)::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.pill:disabled {
+  cursor: not-allowed;
+}
+
+.label {
+  min-width: 0;
+}
+
+.count {
+  flex-shrink: 0;
+  min-width: 1.375rem;
+  padding: 0.25rem 0.375rem;
+  font-size: 0.625rem;
+  line-height: 1;
+  letter-spacing: normal;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  opacity: 0.8;
+}
+
+/* Balanced touch targets on phones without changing desktop capsule sizing. */
+@media (width < 640px) {
+  .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    border-radius: 1.25rem;
+  }
+
+  .pill {
+    justify-content: space-between;
+    padding-inline: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .pill::before {
+    transition: none;
+  }
+}

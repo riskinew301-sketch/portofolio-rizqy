@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { siteContent } from "@/data/content";
 
-/* ─── Per-project shader color palettes (neon green / dark theme) ─── */
 const shaderConfigs: Record<
   string,
   {
@@ -76,7 +75,6 @@ export const FeaturesCards: React.FC = () => {
   return (
     <section className="w-full border-b border-zinc-800 bg-zinc-950 py-24 px-6">
       <div className="max-w-6xl mx-auto space-y-12">
-        {/* ── Section Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
             <h2 className="font-mono text-3xl sm:text-4xl font-bold text-zinc-100">
@@ -92,7 +90,6 @@ export const FeaturesCards: React.FC = () => {
           </Link>
         </div>
 
-        {/* ── Shader Cards Grid ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {projects.map((project) => {
             const cfg = shaderConfigs[project.slug] ?? defaultConfig;
@@ -102,7 +99,6 @@ export const FeaturesCards: React.FC = () => {
                 key={project.slug}
                 className="group relative flex flex-col overflow-hidden border border-zinc-800 hover:border-neon/60 transition-colors duration-500 bg-zinc-950"
               >
-                {/* ── Shader Background ── */}
                 <div className="relative h-56 overflow-hidden">
                   <Warp
                     colors={cfg.colors}
@@ -123,33 +119,26 @@ export const FeaturesCards: React.FC = () => {
                     }}
                   />
 
-                  {/* Gradient overlay for readability */}
                   <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent" />
 
-                  {/* Icon badge */}
                   <div className="absolute top-4 left-4 z-10 flex items-center justify-center w-12 h-12 border border-neon/40 bg-zinc-950/80 backdrop-blur-sm text-neon">
                     {cfg.icon}
                   </div>
 
-                  {/* Category tag */}
                   <div className="absolute top-4 right-4 z-10 px-3 py-1 border border-zinc-700/50 bg-zinc-950/70 backdrop-blur-sm font-mono text-[10px] uppercase tracking-widest text-zinc-400">
                     {project.category}
                   </div>
                 </div>
 
-                {/* ── Card Content ── */}
                 <div className="flex flex-col flex-1 p-6 space-y-4">
-                  {/* Title */}
                   <h3 className="font-mono text-xl font-bold text-neon group-hover:text-zinc-100 transition-colors duration-300">
                     {project.title}
                   </h3>
 
-                  {/* Description */}
                   <p className="text-sm text-zinc-400 leading-relaxed flex-1">
                     {project.description}
                   </p>
 
-                  {/* Tech Stack Pills */}
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {project.techStack.slice(0, 4).map((tech) => (
                       <span
@@ -166,7 +155,6 @@ export const FeaturesCards: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Action Links */}
                   <div className="flex items-center gap-4 pt-3 border-t border-zinc-800/60">
                     {project.liveUrl && (
                       <Link

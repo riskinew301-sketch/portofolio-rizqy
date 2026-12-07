@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ArrowRight, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,18 +10,15 @@ import { useHydrated } from "@/lib/use-hydrated";
 import type { OfferCardProps, OfferCarouselProps } from "@/types";
 export type { Offer } from "@/types";
 
-// Define the type for a single offer/project card item
-// Individual card — styled to match zinc/neon dark portfolio palette
 const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
   ({ offer }, ref) => (
     <motion.a
       ref={ref}
       href={offer.href}
-      className="relative flex flex-col flex-shrink-0 w-[min(100%,20rem)] overflow-hidden group snap-start rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:p-5 hover:border-neon focus-visible:border-neon transition-colors duration-300"
+      className="relative flex flex-col flex-shrink-0 w-[min(100%,20rem)] md:max-lg:w-[calc((100%_-_1.25rem)/2)] overflow-hidden group snap-start rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:p-5 hover:border-neon focus-visible:border-neon transition-colors duration-300"
       whileHover={{ y: -6 }}
       transition={{ type: "spring", stiffness: 300, damping: 22 }}
     >
-      {/* Background Image — top half */}
       <div
         className={cn(
           "relative w-full aspect-[16/10] overflow-hidden rounded-2xl",
@@ -28,56 +26,55 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
         )}
       >
         {offer.imageSrc ? (
-          <img
+          <Image
             src={offer.imageSrc}
             alt={offer.imageAlt}
             loading="lazy"
             width={640}
             height={400}
+            unoptimized
+            style={{ color: "inherit" }}
             className={cn(
               "touch-color absolute inset-0 w-full h-full transition-transform duration-500 group-hover:scale-110 filter grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0",
               offer.imageContain ? "object-contain p-5" : "object-cover"
             )}
           />
         ) : (
-          /* Fallback: neon dot-grid pattern */
           <div className="absolute inset-0 bg-grainy bg-zinc-900 flex items-center justify-center">
             <span className="font-mono text-xs text-zinc-600 uppercase tracking-widest">
               {offer.tag}
             </span>
           </div>
         )}
-        {/* Scanline overlay for analog feel (omit on white contain backdrop) */}
         {!offer.imageContain && (
           <div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900/60 pointer-events-none" />
         )}
       </div>
 
-      {/* Card Content — bottom half */}
       <div className="min-w-0 flex-1 pt-4 flex flex-col justify-between gap-5">
         <div className="space-y-1.5">
-          {/* Tag */}
           <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-neon">
             <Tag className="w-3 h-3" />
             <span>{offer.tag}</span>
           </div>
-          {/* Title */}
           <h3 className="font-mono text-base font-bold text-zinc-100 leading-snug group-hover:text-neon transition-colors line-clamp-2">
             {offer.title}
           </h3>
-          {/* Description */}
           <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
             {offer.description}
           </p>
         </div>
 
-        {/* Footer */}
         <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
-           <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             {offer.brandLogoSrc ? (
-              <img
+              <Image
                 src={offer.brandLogoSrc}
                 alt={`${offer.brandName} logo`}
+                width={28}
+                height={28}
+                unoptimized
+                style={{ color: "inherit" }}
                 className="w-7 h-7 object-contain bg-zinc-800 p-1"
               />
             ) : (
@@ -97,7 +94,6 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
             </div>
           </div>
 
-          {/* Arrow button */}
           <div className="w-7 h-7 shrink-0 border border-zinc-700 flex items-center justify-center text-zinc-400 transition-all duration-300 group-hover:border-neon group-hover:text-neon group-hover:rotate-[-45deg]">
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
@@ -108,8 +104,6 @@ const OfferCard = React.forwardRef<HTMLAnchorElement, OfferCardProps>(
 );
 OfferCard.displayName = "OfferCard";
 
-// Props for the OfferCarousel component
-// Main carousel with scroll buttons
 const OfferCarousel = React.forwardRef<HTMLDivElement, OfferCarouselProps>(
   ({ offers, className }, ref) => {
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
@@ -146,7 +140,7 @@ const OfferCarousel = React.forwardRef<HTMLDivElement, OfferCarouselProps>(
         const scrollAmount = current.clientWidth * 0.75;
         current.scrollBy({
           left: direction === "left" ? -scrollAmount : scrollAmount,
-          behavior: "smooth",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         });
       }
     };
@@ -159,7 +153,6 @@ const OfferCarousel = React.forwardRef<HTMLDivElement, OfferCarouselProps>(
         aria-roledescription="carousel"
         aria-label={uiContent.carousel.label}
       >
-        {/* Scrollable Container */}
         <div
           ref={scrollContainerRef}
           tabIndex={0}
@@ -171,7 +164,7 @@ const OfferCarousel = React.forwardRef<HTMLDivElement, OfferCarouselProps>(
               scroll(event.key === "ArrowLeft" ? "left" : "right");
             }
           }}
-          className="relative flex items-stretch gap-4 sm:gap-5 overflow-x-auto overscroll-x-contain pt-2 pb-1 px-1 scrollbar-hide snap-x snap-mandatory"
+          className="relative flex items-stretch gap-4 sm:gap-5 overflow-x-auto overscroll-x-contain pt-2 pb-1 px-1 max-lg:scroll-px-1 scrollbar-hide snap-x snap-mandatory"
         >
           {offers.map((offer) => (
             <OfferCard key={offer.id} offer={offer} />

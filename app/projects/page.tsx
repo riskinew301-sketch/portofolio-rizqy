@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { siteContent, uiContent } from "@/data/content";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { PixelHeadline } from "@/components/ui/pixel-headline";
+import { FilterPills } from "@/components/ui/filter-pills";
 import { ArrowUpRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -40,10 +41,8 @@ export default function ProjectsPage() {
   return (
     <div className="w-full min-h-screen py-14 sm:py-20 lg:py-24 px-4 sm:px-6 bg-zinc-950 border-b border-zinc-800">
       <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10 lg:space-y-12">
-        {/* ── Page Header ── */}
         <header className="space-y-4 border-b border-zinc-800 pb-6 sm:pb-8">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-neon">
-            <span aria-hidden="true" className="size-2 rounded-full bg-neon" />
+          <div className="text-xs font-mono uppercase tracking-widest text-neon">
             <span>SOFTWARE ARCHIVE</span>
           </div>
 
@@ -55,12 +54,11 @@ export default function ProjectsPage() {
               className="font-mono text-4xl sm:text-5xl md:text-6xl font-black text-zinc-100 tracking-tight leading-tight"
             />
             <p className="max-w-3xl text-base sm:text-lg text-zinc-300 font-sans leading-relaxed">
-              Pilihan proyek web, SaaS, dan aplikasi kolaboratif—dari kebutuhan pengguna hingga implementasi.
+              Pilihan proyek web, SaaS, bot, dan aplikasi kolaboratif dari kebutuhan pengguna hingga implementasi.
             </p>
           </div>
         </header>
 
-        {/* ── Category Filter Tabs ── */}
         <section aria-label="Pencarian dan filter proyek" className="space-y-3">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
             <div className="w-full space-y-2 lg:max-w-sm xl:max-w-md">
@@ -80,41 +78,20 @@ export default function ProjectsPage() {
                 />
               </div>
             </div>
-            <div role="group" aria-label={uiContent.projects.filters} className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              {categories.map((category) => {
-                const count = category === "ALL"
+            <FilterPills
+              label={uiContent.projects.filters}
+              controls="project-results"
+              value={selectedCategory}
+              onValueChange={setSelectedCategory}
+              disabled={!hydrated}
+              options={categories.map((category) => ({
+                value: category,
+                label: categoryLabels[category] ?? category,
+                count: category === "ALL"
                   ? allProjects.length
-                  : allProjects.filter((project) => getCategoryGroup(project.category) === category).length;
-                const isSelected = selectedCategory === category;
-
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    disabled={!hydrated}
-                    onClick={() => setSelectedCategory(category)}
-                    aria-pressed={isSelected}
-                    aria-controls="project-results"
-                    className={`max-w-full min-h-11 rounded-full px-2.5 sm:px-3.5 py-2.5 text-left font-mono text-xs transition-colors border flex items-center gap-2 ${
-                      isSelected
-                        ? "border-neon bg-neon/10 text-neon font-bold"
-                        : "border-zinc-800 bg-zinc-900/40 text-zinc-400 hover:border-zinc-700 hover:text-zinc-100"
-                    }`}
-                  >
-                    <span>{categoryLabels[category] ?? category}</span>
-                    <span
-                      className={`rounded-full text-[10px] px-1.5 py-0.5 border ${
-                        isSelected
-                          ? "border-neon/50 bg-neon/10 text-neon"
-                          : "border-zinc-800 bg-zinc-950 text-zinc-500"
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                  : allProjects.filter((project) => getCategoryGroup(project.category) === category).length,
+              }))}
+            />
           </div>
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
             <p role="status" className="font-mono text-xs text-zinc-400">{filteredProjects.length} / {allProjects.length} {uiContent.projects.count}</p>
@@ -124,8 +101,7 @@ export default function ProjectsPage() {
           </div>
         </section>
 
-        {/* ── Projects Gallery Grid (CSS Grid) ── */}
-        <div id="project-results" className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
+        <div id="project-results" className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8 md:max-lg:gap-5">
           {filteredProjects.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
@@ -137,7 +113,6 @@ export default function ProjectsPage() {
           )}
         </div>
 
-        {/* ── Bottom Info Banner ── */}
         <div className="rounded-3xl p-5 sm:p-6 border border-zinc-800 bg-zinc-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-5 font-mono text-xs text-zinc-400">
           <div>
             <span className="text-zinc-200 font-bold">NEED A CUSTOM WEB SOLUTION?</span>

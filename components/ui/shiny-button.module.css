@@ -1,0 +1,205 @@
+/* Register once in the stylesheet, not once per instance. Non-inherited values
+   keep each button's animated edge independent without generated style tags. */
+@property --shiny-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --shiny-angle-offset {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --shiny-percent {
+  syntax: "<percentage>";
+  initial-value: 5%;
+  inherits: false;
+}
+
+@property --shiny-shine {
+  syntax: "<color>";
+  initial-value: white;
+  inherits: false;
+}
+
+.button {
+  --shiny-percent: var(--shiny-arc, 5%);
+  --shiny-transition: var(--shiny-ease, 0.8s) cubic-bezier(0.25, 1, 0.5, 1);
+  isolation: isolate;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.875rem 1.5rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--shiny-radius, 0px);
+  color: var(--shiny-label);
+  background:
+    linear-gradient(var(--shiny-fill), var(--shiny-fill)) padding-box,
+    conic-gradient(
+      from calc(var(--shiny-angle) - var(--shiny-angle-offset)),
+      transparent,
+      var(--shiny-accent) var(--shiny-percent),
+      var(--shiny-shine) calc(var(--shiny-percent) * 2),
+      var(--shiny-accent) calc(var(--shiny-percent) * 3),
+      transparent calc(var(--shiny-percent) * 4)
+    ) border-box;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shiny-label) 18%, var(--shiny-fill));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  outline-offset: 4px;
+  transition:
+    --shiny-angle-offset var(--shiny-transition),
+    --shiny-percent var(--shiny-transition),
+    --shiny-shine var(--shiny-transition);
+}
+
+.button::before,
+.button::after,
+.button > span::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.button::before {
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  background: radial-gradient(circle at 2px 2px, white 0.5px, transparent 0) 0 0 / 4px 4px;
+  mask-image: conic-gradient(from calc(var(--shiny-angle) + 45deg), black, transparent 10% 90%, black);
+  opacity: 0;
+}
+
+.button[data-shiny-speckle="true"]::before {
+  opacity: var(--shiny-speckle-opacity);
+}
+
+.button::after {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(-50deg, transparent, var(--shiny-accent), transparent);
+  mask-image: radial-gradient(circle at bottom, transparent 40%, black);
+  opacity: 0;
+}
+
+.button[data-shiny-sheen="true"]::after {
+  opacity: 0.25;
+}
+
+.button > span,
+.button > svg {
+  z-index: 1;
+}
+
+.button > svg {
+  flex-shrink: 0;
+}
+
+.button > span::before {
+  width: calc(100% + 1rem);
+  height: calc(100% + 1rem);
+  box-shadow: inset 0 -1ex 2rem 4px var(--shiny-accent);
+  opacity: 0;
+  transition: opacity var(--shiny-transition);
+}
+
+.button:is(:hover, :focus-visible):not(:disabled) {
+  --shiny-percent: 20%;
+  --shiny-angle-offset: 95deg;
+  --shiny-shine: var(--shiny-accent-soft);
+}
+
+.button:is(:hover, :focus-visible):not(:disabled) > span::before {
+  opacity: 0.25;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--accent-neon);
+}
+
+.button:active:not(:disabled) {
+  translate: 0 1px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button[data-reduced-motion="false"]:not(:disabled),
+.button[data-reduced-motion="false"][data-shiny-speckle="true"]:not(:disabled)::before {
+  animation: shiny-sweep var(--shiny-duration) linear infinite;
+}
+
+.button[data-reduced-motion="false"][data-shiny-sheen="true"]:not(:disabled)::after {
+  animation: shiny-sheen var(--shiny-duration) linear infinite;
+}
+
+.button[data-reduced-motion="false"]:not(:disabled) > span::before {
+  animation: shiny-breathe calc(var(--shiny-duration) * 1.5) linear infinite;
+}
+
+@keyframes shiny-sweep {
+  to { --shiny-angle: 360deg; }
+}
+
+@keyframes shiny-sheen {
+  to { transform: translate(-50%, -50%) rotate(1turn); }
+}
+
+@keyframes shiny-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.2; }
+}
+
+.button[data-reduced-motion="true"],
+.button[data-reduced-motion="true"]::before,
+.button[data-reduced-motion="true"]::after,
+.button[data-reduced-motion="true"] > span::before {
+  animation: none;
+  transition: none;
+}
+
+.button[data-reduced-motion="true"] > span::before {
+  opacity: 0 !important;
+}
+
+.button[data-reduced-motion="true"]:active {
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button::before,
+  .button::after,
+  .button > span::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .button > span::before {
+    opacity: 0 !important;
+  }
+
+  .button:active {
+    translate: none !important;
+  }
+}

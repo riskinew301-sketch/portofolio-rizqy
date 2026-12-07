@@ -2,18 +2,8 @@
 
 import React, { useRef, useEffect, useState } from "react";
 
-/**
- * ElectricGaze — Canvas2D "dither" renderer reimplementing the
- * 21st.dev community ASCII "Electric Gaze" effect.
- *
- * Pipeline:
- *  1. Load source image → object-fit cover into canvas
- *  2. Divide into cellSize-px grid, sample avg color/luminance per cell
- *  3. Ordered dither (3×3 Bayer) per cell — each sub-cell drawn/skipped
- *  4. Contrast 158 → push tones to extremes
- *  5. Cyan-400 accent tint blended into bright areas
- *  6. Shimmer animation: diagonal sine waves modulating luminance
- */
+// Canvas2D adaptation of the 21st.dev Electric Gaze effect: sampled image,
+// Bayer dithering, contrast, neon-green tint, and diagonal luminance shimmer.
 
 // Bayer ordered-dither threshold matrix (3×3), values 0-8
 const BAYER: number[][] = [
@@ -31,9 +21,7 @@ interface CellData {
 }
 
 interface ElectricGazeProps {
-  /** Path to the source portrait image */
   imageSrc: string;
-  /** Extra Tailwind / CSS classes */
   className?: string;
 }
 
@@ -53,20 +41,17 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
-    /* ── Config from spec JSON ────────────────────────────── */
     const CELL = window.matchMedia("(max-width: 767px)").matches ? 12 : 9;
     const CONTRAST = (158 + 100) / 100;      // 2.58×
-    const DENSITY = 20;                      // density
+    const DENSITY = 20;
     const SUB = 3;                           // 3×3 sub-grid per cell
-    const SUB_PX = CELL / SUB;              // 3 px
+    const SUB_PX = CELL / SUB;
     const DOT_RATIO = 0.4 + (DENSITY / 100) * 0.55; // 0.51 for density=20
     const DOT_PX = SUB_PX * DOT_RATIO;      // ~1.53 px dot mark
     const DOT_OFFSET = (SUB_PX - DOT_PX) / 2;
 
-    // Neon Green accent (#00FF00)
     const CY_R = 0, CY_G = 255, CY_B = 0;
 
-    /* ── Mutable state ────────────────────────────────────── */
     let animId = 0;
     let grid: CellData[][] = [];
     let cols = 0;
@@ -75,12 +60,12 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
     let ch = 0;       // canvas CSS-pixel height
     let visible = true;
     let disposed = false;
-    const shouldAnimate = () => !disposed && visible && !document.hidden;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const shouldAnimate = () => !disposed && visible && !document.hidden && !reducedMotion.matches;
 
     const img = new Image();
     img.crossOrigin = "anonymous";
 
-    /* ── Helpers ──────────────────────────────────────────── */
     const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
     /** Resize canvas to fill container (DPR-aware). */
@@ -154,10 +139,13 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
       }
     };
 
-    /* ── Render loop ──────────────────────────────────────── */
     const render = (t: number): void => {
       animId = 0;
       if (disposed || cols === 0 || rows === 0) return;
+      // A frame can observe a media change before its change event is dispatched.
+      const staticFrame = reducedMotion.matches;
+      canvas.dataset.motion = staticFrame ? "static" : "animated";
+      const time = staticFrame ? 0 : t;
       // Clear with zinc-950
       ctx.fillStyle = "#09090b";
       ctx.fillRect(0, 0, cw, ch);
@@ -166,25 +154,21 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
         for (let col = 0; col < cols; col++) {
           const cell = grid[row][col];
 
-          /* ── 1. Contrast-adjusted luminance ────── */
           let lum = clamp01((cell.lum - 0.5) * CONTRAST + 0.5);
 
-          /* ── 2. Shimmer animation (two diagonal sine waves) ── */
           const shimmer =
-            Math.sin(col * 0.10 + row * 0.07 + t * 0.002) * 0.12 +
-            Math.sin(col * 0.05 - row * 0.04 + t * 0.0035) * 0.06;
+            Math.sin(col * 0.10 + row * 0.07 + time * 0.002) * 0.12 +
+            Math.sin(col * 0.05 - row * 0.04 + time * 0.0035) * 0.06;
           lum = clamp01(lum + shimmer);
 
-          /* ── 3. Dither threshold level (0-9) ── */
           const level = Math.floor(lum * BAYER_LEVELS);
           if (level === 0) continue; // fully dark cell, skip entirely
 
-          /* ── 4. Contrast-adjusted color + cyan blend ── */
           const cR = clamp01((cell.r / 255 - 0.5) * CONTRAST + 0.5) * 255;
           const cG = clamp01((cell.g / 255 - 0.5) * CONTRAST + 0.5) * 255;
           const cB = clamp01((cell.b / 255 - 0.5) * CONTRAST + 0.5) * 255;
 
-          // Mix toward cyan-400 proportional to luminance
+          // Brighter cells receive more of the neon-green accent.
           const mix = lum * 0.45;
           const fR = Math.round(cR * (1 - mix) + CY_R * mix);
           const fG = Math.round(cG * (1 - mix) + CY_G * mix);
@@ -195,7 +179,6 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
           const cx = col * CELL;
           const cy = row * CELL;
 
-          /* ── 5. Ordered dither: draw sub-cells whose threshold < level ── */
           for (let sy = 0; sy < SUB; sy++) {
             for (let sx = 0; sx < SUB; sx++) {
               if (level > BAYER[sy][sx]) {
@@ -217,12 +200,12 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
     const restart = () => {
       cancelAnimationFrame(animId);
       animId = 0;
+      canvas.dataset.motion = reducedMotion.matches ? "static" : "animated";
       if (!disposed && img.complete && img.naturalWidth && visible && !document.hidden) {
-        render(performance.now());
+        render(reducedMotion.matches ? 0 : performance.now());
       }
     };
 
-    /* ── Lifecycle ────────────────────────────────────────── */
     img.onload = () => {
       if (disposed) return;
       setLoaded(true);
@@ -244,6 +227,7 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
     });
     visibilityObserver.observe(container);
     document.addEventListener("visibilitychange", restart);
+    reducedMotion.addEventListener("change", restart);
 
     return () => {
       disposed = true;
@@ -253,6 +237,7 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       document.removeEventListener("visibilitychange", restart);
+      reducedMotion.removeEventListener("change", restart);
     };
   }, [imageSrc]);
 
@@ -263,11 +248,10 @@ export const ElectricGaze: React.FC<ElectricGazeProps> = ({
     >
       <canvas
         ref={canvasRef}
-        className={`absolute inset-0 w-full h-full block transition-opacity duration-1000 ${
+        className={`absolute inset-0 w-full h-full block transition-opacity duration-1000 motion-reduce:transition-none ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
       />
-      {/* Cinematic radial vignette — keeps edges dark, focuses face */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_55%_45%,transparent_20%,rgba(9,9,11,0.55)_55%,rgba(9,9,11,0.92)_85%)] pointer-events-none" />
     </div>
   );

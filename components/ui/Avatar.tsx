@@ -29,7 +29,6 @@ export const Avatar: React.FC<AvatarProps> = ({
 }) => {
   const [imageError, setImageError] = useState(false);
 
-  // Dynamic visual avatar badge renderer when image fails or as decorative indicator
   const getDynamicBadgeColor = () => {
     if (role?.toLowerCase().includes("google")) return "border-neon bg-neon/10 text-neon";
     if (role?.toLowerCase().includes("frontend")) return "border-zinc-700 bg-zinc-900 text-zinc-200";
@@ -52,7 +51,6 @@ export const Avatar: React.FC<AvatarProps> = ({
             onError={() => setImageError(true)}
           />
         ) : (
-          /* Dynamic generative visual icon instead of hardcoded static initials */
           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-neon/10 p-1">
             <svg
               className="w-3/5 h-3/5 text-neon opacity-80"

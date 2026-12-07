@@ -49,7 +49,6 @@ export const Navbar: React.FC = () => {
   return (
     <header ref={headerRef} className="sticky top-0 z-50 w-full border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Brand Logo with Dynamic Avatar */}
         <Link
           href="/"
           onClick={() => setMobileMenuOpen(false)}
@@ -68,12 +67,10 @@ export const Navbar: React.FC = () => {
           </div>
         </Link>
 
-        {/* Desktop Navigation — SlideTabs */}
         <nav aria-label={uiContent.navigation.label} className="ml-auto hidden md:flex shrink-0 items-center">
           <SlideTabs tabs={navigationLinks} />
         </nav>
 
-        {/* Mobile Menu Toggle */}
         <button
           type="button"
           ref={toggleRef}
@@ -88,7 +85,6 @@ export const Navbar: React.FC = () => {
         </button>
       </div>
 
-      {/* Mobile Navigation Dropdown */}
       {mobileMenuOpen && (
         <nav id="mobile-navigation" aria-label={uiContent.navigation.label} className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto md:hidden border-b border-t border-zinc-800 bg-zinc-950 px-4 py-4 space-y-2 shadow-xl">
           {navigationLinks.map((link, index) => {
@@ -112,6 +108,15 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
       )}
+      <noscript>
+        <nav aria-label={`${uiContent.navigation.label} (tanpa JavaScript)`} className="grid grid-cols-2 gap-2 border-t border-zinc-800 px-4 py-3 md:hidden">
+          {navigationLinks.map((link) => (
+            <Link key={link.href} href={link.href} className="flex min-h-11 items-center px-3 font-mono text-xs text-zinc-300">
+              {link.name}
+            </Link>
+          ))}
+        </nav>
+      </noscript>
     </header>
   );
 };

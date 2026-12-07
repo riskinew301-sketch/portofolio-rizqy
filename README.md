@@ -1,39 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rizqy Naufal Pradana — Portfolio
+
+Personal portfolio built with Next.js App Router, React, TypeScript, and Tailwind CSS. Project, profile, milestone, and certificate records live in `data/content.ts`; approved Journal documents live in `data/journal.ts`.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Validation commands: `npm test`, `npm run lint` (zero warnings permitted), `npm run typecheck`, and `npm run build`. Use `npm start` to inspect an existing production build. See `AGENTS.md` and the installed Next.js documentation before changing framework-specific APIs.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project content
 
-## Learn More
+Project records in `data/content.ts` feed the Home carousel, Projects archive, category counts, search, and statically generated case studies. All three views resolve covers through `lib/project-cover.ts`; do not create a second cover mapping. Laba Pintar uses the existing stock cover because its previously referenced local file is absent; it has no gallery screenshots.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The `bot-wa-stiker-audio` entry describes the personal Node.js/FFmpeg WhatsApp bot and links to its public GitHub repository. Its cover is the owner's supplied image, converted to a local WebP with matching background padding to preserve the complete image in the 16:10 cards; `screenshots` is empty. There is no public live demo; audio-sticker playback, saving, and forwarding depend on the receiving WhatsApp client. The entry reflects the source and README without copying local sessions, media, or configuration.
 
 ## Journal content
 
@@ -41,6 +24,7 @@ The `/journal` archive uses the approved individual writings in `data/journal.ts
 `data/content.ts` exposes the same records through `siteContent.journalArticles`.
 
 - The archive is a minimal text-only list: title, category, work status, short summary, and a **Buka dokumen** link to the author's approved public Google Drive file. Links open in a new tab with `noopener noreferrer`; the destination/new-tab behavior is announced in the link's accessible name and visible helper text.
+- **Buka dokumen** reuses the same square `ShinyButton` treatment as Home's **Get In Touch**, including its edge sweep, speckles, hover/focus glow, and reduced-motion/static fallback. It remains a native link, not a button with scripted navigation; the Google Drive destinations and helper text are unchanged.
 - Each document uses the zinc/charcoal `OrbitCard` in `components/ui/orbit-card.tsx`. Seven neon-green dots travel around the rounded border on hover or keyboard focus; the border warms to green. Their motion pauses during document scrolling and resumes shortly after it stops. Journal uses the same global Lenis wheel behavior as Home and Projects. Cards remain full width with natural height so summaries, achievements, case-study navigation, and document links stay readable. The moving dots use CSS motion paths rather than glass/backdrop filters, and do not intercept scrolling or links.
 - `OrbitMarquee` is included as an optional reusable profile-card example; Journal deliberately keeps its three full-width document summaries in a static vertical list instead of turning them into a moving carousel. `components/ui/orbit-card-demo.tsx` is not a public route or Journal content. No images, providers, or additional dependencies are needed.
 - Journal orbit motion follows the device's reduced-motion preference; it does not add animation controls or status text. Shared glass and glow components remain available elsewhere and continue respecting their own reduced-motion behavior. No preference is stored, and Windows/browser settings are not changed.
@@ -58,9 +42,14 @@ Verification note (2026-12-06, OrbitCard integration): all 61 tests, TypeScript,
 
 ## UI component setup
 
+- Home's milestone photo arrows are native links: credentials open the record's existing `credentialUrl`, while records without one open their existing documentation photo (`imageUrl`). Accessible labels distinguish certificates from photos and announce the new tab; `noopener noreferrer` is retained. A record without either destination renders a decorative icon rather than a fake link. The rounded photo clip (`.milestone-card-visual`) is separate from the overlaid corner notch, removing the bottom-right seam and leaving keyboard focus rings unclipped. Carousel snap offsets match the horizontal padding so the first card returns to the actual start and the previous control disables correctly. Images, card proportions, navigation actions, and certificate accordion destinations are unchanged.
+- Home's Explore Projects and Get In Touch links use `components/ui/shiny-button.tsx`, adapted from the supplied shiny treatment with square (0px) corners, the existing neon/charcoal palette, and the original labels, arrow, and Next.js destinations. The component composes with `next/link` via the already-installed Radix Slot rather than nesting a button inside a link. Styles and keyframes live in `components/ui/shiny-button.module.css`; color and timing props use local CSS variables instead of per-instance style tags. The shared motion-preference hook starts effects at rest on the server and disables animations for reduced motion. Archive eyebrow markers are removed from Projects and Journal; their text and neon color remain. No new dependencies or assets are required.
+- Contact's Email & Verified Social Profiles panel uses `components/ui/boxy-app-icons.tsx` with a locally scoped CSS module. The supplied isometric blocks are adapted to the four real destinations from `siteContent.profile`: Email, GitHub, LinkedIn, and Instagram. Each SVG block sits inside a native, keyboard-accessible HTML link so `noopener noreferrer` is enforced for external new tabs. Hover, keyboard focus, and touch press highlight the corresponding block; reduced motion removes movement while keeping color and focus feedback. Gradient IDs are unique per instance, no images or new dependencies are used, and all destinations remain available without JavaScript. The separate email card and global footer are unchanged.
+- Contact's Direct Access card uses `components/ui/workflow-builder-card.tsx`, adapted from the supplied Workflow Builder Card without images, avatars, demo users, dates, or an invented online status. The existing Card primitive and theme are retained; the Badge primitive uses the already-installed `class-variance-authority`. Hover or keyboard focus reveals the animated description, tags, location, and response window; the disclosure button works on touch and Escape closes details. The mailto link, email-copy action and its live status remain available at rest. A noscript fallback preserves the details without JavaScript. The local motion-preference hook disables lift and reveal animations for reduced motion. No new dependencies or providers are required.
 - Reusable shadcn-style components live in `components/ui`; application-specific Journal components remain in `app/journal`. The `@/*` TypeScript alias maps to the project root, and `cn` is available from `@/lib/utils`.
+- Projects and Journal share `components/ui/filter-pills.tsx`: navbar-style charcoal capsules with a persistent neon selected pill and an independent animated hover/keyboard-focus highlight. Previewing a category does not change the results until activation. Counts, combined search/reset, touch activation, and pre-hydration disabling are preserved; reduced motion removes transitions without removing selection/preview colors.
 - `components/layout/PageTransition.tsx` keys route changes to the full pathname, including nested project case studies. The first Home load intentionally skips transitions so the name intro remains viewport-fixed; revisiting Home after navigation still animates. On navigation, a fixed charcoal curtain visibly sweeps up over the content while it fades and rises; the shared navigation/footer remain stationary. Both effects respect reduced-motion preferences.
-- `components.json` points the shadcn CLI to `components/ui` and `app/globals.css`. Its Tailwind config path is intentionally empty for Tailwind v4; the existing `tailwind.config.ts` is not replaced. Tailwind and TypeScript are already installed, so no framework reinitialization is needed.
+- `components.json` points the shadcn CLI to `components/ui` and `app/globals.css`. Its Tailwind config path is intentionally empty for Tailwind v4. Tailwind and TypeScript are already installed, so no framework reinitialization is needed.
 - Global Tailwind theme tokens and the shared OrbitCard motion-path keyframe live in `app/globals.css`. Orbit Card styles are locally namespaced in `components/ui/orbit-card-utils/orbit-card.css`; Journal-specific layout and colors are applied through Tailwind classes, without a global demo theme.
 - Contact, Projects, and Journal page titles reuse Home's `components/ui/pixel-headline.tsx` and the SVG bitmap alphabet in `data/pixel-font.ts`, not a CSS mask over a regular font. They keep accessible heading text, responsive word wrapping, the existing GSAP effects, and reduced-motion behavior. Optional `mutedWord` and `mutedClassName` props preserve the page titles' gray separators independently of the accent split; Home's default behavior is unchanged.
 - `components/ui/card.tsx` contains the supplied Card primitives, with the heading ref corrected to `HTMLHeadingElement`. The global theme adds only the missing card color tokens.
@@ -69,3 +58,66 @@ Verification note (2026-12-06, OrbitCard integration): all 61 tests, TypeScript,
 - `components/ui/features-with-panel.tsx` is the reusable adaptation of the supplied [ScrollX UI component](https://21st.dev/@scrollxui/components/features-with-panel) (MIT), with typed `items`, stable `id`, `title`, optional `description`, and ReactNode `content`. It is no longer imported by Journal; it and its dependency are left intact rather than undoing shared UI setup. No demo route is added.
 - `motion` is pinned to `12.43.0` to share the existing `framer-motion` version rather than upgrading unrelated animation code. No additional provider, global store, registry API key, or media service is required.
 - For later CLI additions, use `npx shadcn@latest add <component>` and review the diff before accepting overwrites of existing components or custom dark/neon tokens. Do not rerun `init` over this configured project.
+
+## Mobile and tablet layout
+
+- Responsive refinements are upper-bounded: phone-only rules use `<640px` (with a smaller Home headline at `<360px`), tablet arrangements use `768px <= width < 1024px`, and compact spacing uses `<1024px`. The existing layout at `1024px` and above is retained, including desktop typography, card dimensions, navigation, colors, animations, and spacing.
+- Phones retain a single-column reading order, full-width Home/document CTAs, native navigation, and the first-visit name intro. Filter capsules use two flexible columns with at least 44px-tall buttons; selected/hover states, counts, combined search, and reset are unchanged. The complete-archive link has a 44px touch target on smaller screens.
+- Portrait tablets show two complete milestone/project-carousel cards, paired About/Contact cards, and side-by-side case-study text/cover. The contents list uses two columns from 640–1023px; story sections stay in a single readable column. Case-study image `sizes` matches the tablet cover without changing desktop source-size hints.
+- Journal clips only decorative orbit overflow below 1024px, with an 8px allowance for border glow. This prevents stale, paused CSS motion-path geometry from widening the page after resizing or rotating. It does not disable Lenis, remove orbit dots, or hide overflow on `html`/`body`.
+- Regression checks: run `node --test tests/*.test.mjs`, TypeScript, the production build, and ESLint. Browser QA should cover 320/375/430px phones; 640/768/820px small screens/tablets; 1024px landscape; short landscape viewports; menu/search/filter/reset; touch swipes and carousel controls; certificate disclosure; contact details/copy; reduced motion; and resizing while Journal orbit is active. Compare desktop screenshots and element geometry at 1024/1280/1440/1920px against the pre-change baseline. Physical-device and non-Chromium rendering require separate checks.
+
+Verification note (2026-12-08): all 121 Node tests, TypeScript, and the production build passed. Full ESLint reported no errors and five pre-existing warnings (four native image elements and one unused API parameter). An Edge layout audit covered all nine page routes at eleven viewport sizes, with no horizontal page overflow. Desktop content geometry/computed styles matched the saved baseline at 1024/1280/1440/1920px; image comparisons differed only by the unchanged navbar spring's captured phase and at most 3/255 per color channel below the header. The animated portrait canvas was excluded from fixed-image comparison. These are browser-emulation checks, not physical-device certification.
+
+The production interaction smoke passed on 320/375/430px phones, 768/820px tablets, an 844x390px landscape viewport, and a reduced-motion 375px phone. It exercised menu focus/closure, native touch swipes, carousel controls, certificate disclosure, category activation versus focus-only preview, combined search/reset/empty states, case-study anchors/adjacent navigation, focused Journal resizing, contact disclosure, copy feedback, social link activation, footer targets, and back-to-top. Clipboard success/failure and external social destinations were stubbed: these checks do not certify the operating-system clipboard or external services. Separate live-browser checks confirmed natural first-visit intro completion and restored scrolling at 320/820/844px.
+
+## Finishing verification — 2026-12-08
+
+This pass preserves the approved desktop design, mobile/tablet refinements, five projects, native destinations, pixel headings, first-visit intro, route transitions, global Lenis, square shiny CTAs, Journal orbit, and separate category selection/hover preview. Decorative comments and an unreferenced smooth-scroll demo were removed; technical explanations and attribution remain. Shared optional components were not removed merely because the current routes do not import them.
+
+### Music, security, and motion
+
+- `lib/music.ts` validates upstream and browser-cache records at runtime, bounds metadata, strips unknown fields, and allowlists HTTPS music/artwork destinations. Unsafe URLs never become clickable links or image sources.
+- `lib/spotify.ts` owns token refresh, a shared six-second upstream timeout budget, 30-second playback caching, concurrent-request coalescing, and bounded 429 backoff. Responses expose only approved metadata and fixed fallback codes, not upstream error bodies or exception text. Cache/coalescing is per process, not a distributed rate limiter.
+- `app/api/spotify/route.ts` returns `Cache-Control: no-store`. Keep `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` server-only; never add a `NEXT_PUBLIC_` prefix. The optional existing `NEXT_PUBLIC_DISCORD_ID` is a public identifier, not a credential.
+- The footer polls serially 15 seconds after each refresh finishes, cancels work on unmount, validates cached data, and tolerates unavailable browser storage. Spotify live playback can still be used when Lanyard fails. A rotating showcase is explicitly labeled **MUSIC PICKS**, never presented as live playback or genuine recent history.
+- `next.config.ts` adds nosniff, frame denial, a referrer policy, camera/microphone/geolocation restrictions, and a limited CSP for base URLs, objects, and embedding. This is incremental hardening, not a complete script/source CSP or a security certification; `X-Powered-By` is disabled.
+- Reduced motion now reaches Lenis/Framer, the active portrait canvas, intro masks, equalizer, accordion, carousel controls, and back-to-top. Changing the preference while Home is open stops/restarts the portrait correctly; a static frame uses a stable shimmer time. Normal animations remain enabled for users without that preference.
+- Home keeps its existing no-JavaScript content/intro fallback, and mobile navigation now also has native no-JavaScript links. Interactive filters still require hydration.
+
+### Verified results
+
+These results supersede the earlier implementation-pass counts above. The checks were rerun after the owner-approved dependency remediation described below:
+
+| Check | Observed result |
+| --- | --- |
+| `npm test` | 150 passed, 0 failed |
+| `npm run lint` | Passed with 0 errors and 0 warnings |
+| `npm run typecheck` | Passed |
+| `npm run build` | Passed; an unrelated parent-directory lockfile still produces the warning described below |
+| `npm audit --json` | 0 known vulnerabilities, down from 13 affected package entries |
+| `npm audit --omit=dev --json` | 0 known vulnerabilities, down from 2 high entries |
+| Dependency installation | `npm ls --all --json` passed; an isolated clean `npm ci --ignore-scripts` also installed successfully from the updated lockfile on Windows, with no lockfile changes or dependency-tree problems |
+| Production layout comparison | Nine page routes × eleven viewports: no page errors, no horizontal overflow, and zero differences in the measured geometry/computed-style fields against the pre-finishing snapshot |
+| Responsive production interaction smoke | All seven phone/tablet/landscape/reduced-motion modes passed |
+| Additional production smoke | Passed route/security headers, 404/405 behavior, project/milestone/certificate/document navigation, natural intro, shiny/orbit motion, runtime motion-preference changes, no-JavaScript 375/1440px navigation, and six footer failure/data/cache scenarios; no page errors |
+| Asset integrity | All 33 snapshotted files under `public/` retain the same SHA-256 hashes; none added or removed during finishing or dependency remediation |
+| Known-secret scan | No matches for the three private Spotify environment values (raw, URL-encoded, or base64) in the 118 source/config/documentation and built browser-static files scanned after remediation; this is not a comprehensive secret audit |
+
+Layout comparison stabilizes motion and music responses; it compares element rectangles and selected computed styles, not every possible visual state or animated pixel. Browser checks use headless Edge/Chromium with viewport/touch emulation, not physical devices, Safari, Firefox, or OS clipboard integration. Destination popups and footer failure/live-data scenarios are stubbed for interaction checks; availability of external services is checked separately. The real local Spotify endpoint returned a safe **showcase** response during this run, so successful live playback with the owner's account remains unverified.
+
+### Dependency remediation — 2026-12-08
+
+- **Completed locally.** The initial audit reported 1 critical, 5 high, and 7 moderate package entries; the production audit reported 2 high entries. Both final audits now report **0 known vulnerabilities**. This resolves the reported dependency findings, not every possible application-security risk.
+- Backups of `package.json` and `package-lock.json` were taken before the update. A reviewed `npm audit fix` changed 21 transitive packages and added one supporting dependency (`@isaacs/nonrecursive-glob-match`). `package.json`, every direct dependency's installed version, application source, and public assets remain unchanged during this remediation. Next.js, React, Tailwind, and the animation/UI dependencies were not upgraded.
+- Notable lockfile updates: `cross-spawn` **7.0.6 → 7.1.2**, `nanoid` **3.3.16 → 3.3.20**, `source-map-js` **1.2.1 → 1.3.0**, TypeScript-ESLint **8.65.0 → 8.75.0**, `js-yaml` **4.3.0 → 4.3.3**, and Zod **4.4.3 → 4.6.7**, alongside their compatible parser/glob dependencies. The installed dependency tree has no reported problems.
+- The earlier `EALLOWREMOTE` blocker was resolved with the owner's explicit permission using command-scoped `--allow-remote=all` for the update and isolated installation check. Package sources were verified as HTTPS URLs on `registry.npmjs.org`, and changed-package integrity values matched the reviewed registry metadata. Install scripts were disabled, Git/file/directory dependency fetching was disabled for those commands, and `--force` was not used. No project `.npmrc` was created; global npm configuration is unchanged and the default `allow-remote` remains `none`.
+- All 150 tests, zero-warning ESLint, TypeScript, production build, full/production audits, and dependency-tree checks passed after installation. Production browser regression checks repeated all nine routes at eleven viewports with zero measured layout differences, all seven responsive interaction modes, and the additional navigation/motion/no-JavaScript/music scenarios described above.
+
+### Outstanding findings and limits
+
+- The npm update and isolated clean installation emit peer-dependency warnings for the existing optional WASM fallback (`@napi-rs/wasm-runtime` and `@emnapi/*`). All six related lockfile entries are unchanged. The Windows clean install, native dependency tree, lint, and build pass; installations on other operating systems have not been verified. No `--force` flag, custom dependency override, or unrelated fallback-package upgrade was added.
+- The owner confirmed that the JogjaGems repository is intentionally private for now. Its existing GitHub URL in `data/content.ts` is retained unchanged; an unauthenticated **404** is expected and is not a request for a replacement public URL or a visibility change. The live destination remains `https://jogjagems.my.id` and returned **200** on the last external recheck.
+- Automated checks received **999** from LinkedIn and **403** from two Dicoding credential pages; access is unverified, not conclusively broken. Google Drive viewer pages returned **200**, which does not establish file-content permissions. Confirm those destinations manually as an unauthenticated visitor.
+- The production build warns about a lockfile outside this repository in a parent directory. That unrelated file and workspace configuration were left untouched.
+- No commit, push, deployment, hosting/DNS change, or credential rotation was performed. All work remains local and uncommitted.

@@ -7,18 +7,16 @@ import { SpotlightCard } from "@/components/ui/spotlight-card";
 export const AboutSection: React.FC = () => {
   return (
     <section className="w-full border-b border-zinc-800 bg-zinc-950 py-14 sm:py-20 lg:py-24 px-4 sm:px-6 relative overflow-hidden">
-      {/* Background Subtle Grain & Geometric Lines */}
       <div className="absolute inset-0 bg-grainy opacity-30 pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10">
-        <div className="mb-12">
-          <h2 className="font-mono text-3xl sm:text-4xl font-bold text-zinc-100">
+        <div className="mb-12 max-lg:mb-8">
+          <h2 className="font-mono text-3xl sm:text-4xl max-sm:text-2xl font-bold text-zinc-100">
             From Routing Tables to Component Trees
           </h2>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Main Narrative Column */}
           <div className="min-w-0 lg:col-span-7 space-y-6 text-zinc-300 leading-relaxed font-sans text-base sm:text-lg">
             <p>
               Perjalanan teknis saya berawal dari pendidikan kejuruan Teknik Komputer dan Jaringan{" "}
@@ -37,7 +35,7 @@ export const AboutSection: React.FC = () => {
               <span className="text-neon font-mono text-sm px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">
                 Asisten Praktikum Jaringan Komputer
               </span>
-              , mendalami simulasi routing MikroTik dan Cisco Packet Tracer hingga melakukan riset model AIoT berbasis MobileNetV3{" "}
+              , mendalami simulasi routing MikroTik dan Cisco Packet Tracer hingga melakukan riset model AIoT berbasis MobileNetV3.{" "}
             </p>
             <p>
               Sebagai seorang builder yang memadukan pengembangan perangkat lunak dan{" "}
@@ -48,8 +46,7 @@ export const AboutSection: React.FC = () => {
             </p>
           </div>
 
-          {/* Tech Evolution Spotlight Cards */}
-          <div className="min-w-0 lg:col-span-5 space-y-4">
+          <div className="min-w-0 lg:col-span-5 space-y-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-4 md:max-lg:space-y-0">
             <SpotlightCard className="p-3 min-[360px]:p-6">
               <div className="flex items-center justify-between gap-3 mb-3">
                 <span className="font-mono text-xs font-bold uppercase text-zinc-400">

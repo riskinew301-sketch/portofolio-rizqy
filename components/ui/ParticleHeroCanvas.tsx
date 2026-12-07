@@ -31,7 +31,7 @@ export const ParticleHeroCanvas: React.FC<ParticleHeroCanvasProps> = ({
 
     window.addEventListener("resize", handleResize);
 
-    // Particle system inspired by 21st.dev WebGL/Canvas shaders with cyan-400 neon accents
+    // Particle system inspired by 21st.dev WebGL/Canvas shaders.
     interface Particle {
       x: number;
       y: number;
@@ -73,7 +73,6 @@ export const ParticleHeroCanvas: React.FC<ParticleHeroCanvasProps> = ({
       ctx.fillStyle = "rgba(9, 9, 11, 0.25)"; // Trail fade on zinc-950
       ctx.fillRect(0, 0, width, height);
 
-      // Draw subtle geometric pixel grid lines
       ctx.strokeStyle = "rgba(0, 255, 0, 0.03)"; // neon green very subtle
       ctx.lineWidth = 1;
       const gridSize = 64;
@@ -97,27 +96,23 @@ export const ParticleHeroCanvas: React.FC<ParticleHeroCanvasProps> = ({
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
 
-        // Interaction with mouse
         const dx = mouseX - p.x;
         const dy = mouseY - p.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
 
         if (dist < 180) {
           p.alpha = Math.min(1, p.baseAlpha + (1 - dist / 180) * 0.8);
-          // Slight push effect
           p.x -= (dx / dist) * 0.5;
           p.y -= (dy / dist) * 0.5;
         } else {
           p.alpha += (p.baseAlpha - p.alpha) * 0.05;
         }
 
-        // Render particle
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(0, 255, 0, ${p.alpha})`; // neon green
         ctx.fill();
 
-        // Connect particles
         for (let j = idx + 1; j < particles.length; j++) {
           const p2 = particles[j];
           const cdx = p.x - p2.x;
@@ -159,7 +154,6 @@ export const ParticleHeroCanvas: React.FC<ParticleHeroCanvasProps> = ({
         ref={canvasRef}
         className="w-full h-full block opacity-80"
       />
-      {/* Radial vignette for low-key lighting aesthetic */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(9,9,11,0.85)_70%,rgba(9,9,11,1)_100%)] pointer-events-none" />
     </motion.div>
   );

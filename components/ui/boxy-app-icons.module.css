@@ -1,0 +1,204 @@
+.root {
+  min-width: 0;
+  width: 100%;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid #27272a;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 38%, #27272a 0%, transparent 68%), #141416;
+}
+
+.scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  aspect-ratio: 320 / 216;
+  margin-inline: auto;
+}
+
+.link {
+  position: absolute;
+  left: var(--boxy-x);
+  top: var(--boxy-y);
+  display: block;
+  width: 33.125%;
+  aspect-ratio: 106 / 89;
+  transform: translate(-50%, -37.078652%);
+  cursor: pointer;
+  outline: none;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.block {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hitArea {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.shadow {
+  fill: #000;
+  opacity: 0.3;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.tile {
+  pointer-events: visiblePainted;
+  transform: translateY(0);
+  transition: transform 300ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.left {
+  fill: #2e2e36;
+}
+
+.right {
+  fill: #222228;
+}
+
+.highlight {
+  fill: var(--boxy-highlight);
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.top {
+  fill: #3a3a43;
+  stroke: #4a4a54;
+  stroke-width: 0.75;
+}
+
+.rim {
+  fill: none;
+  stroke: #81818d;
+  stroke-width: 1;
+  transition: stroke 250ms ease;
+}
+
+.glyph {
+  color: #b7b7c2;
+  transition: color 250ms ease;
+}
+
+.brand {
+  width: 24px;
+  height: 24px;
+  transition: fill 250ms ease;
+}
+
+.edge {
+  fill: none;
+  stroke: #52525b;
+  stroke-width: 0.65;
+  pointer-events: none;
+}
+
+.focusRing {
+  fill: none;
+  stroke: var(--accent-neon);
+  stroke-width: 1.75;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.link:focus-visible .focusRing {
+  opacity: 1;
+}
+
+.link:is(:focus-visible, :active) .tile {
+  transform: translateY(-16px);
+}
+
+.link:is(:focus-visible, :active) .highlight {
+  opacity: 0.85;
+}
+
+.link:is(:focus-visible, :active) .rim {
+  stroke: var(--boxy-highlight);
+}
+
+.link:is(:focus-visible, :active) .glyph {
+  color: var(--boxy-color);
+}
+
+.link[data-platform="instagram"]:is(:focus-visible, :active) .brand {
+  fill: var(--boxy-highlight);
+}
+
+.link:is(:focus-visible, :active) .shadow {
+  opacity: 0.15;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover .tile {
+    transform: translateY(-16px);
+  }
+
+  .link:hover .highlight {
+    opacity: 0.85;
+  }
+
+  .link:hover .rim {
+    stroke: var(--boxy-highlight);
+  }
+
+  .link:hover .glyph {
+    color: var(--boxy-color);
+  }
+
+  .link[data-platform="instagram"]:hover .brand {
+    fill: var(--boxy-highlight);
+  }
+
+  .link:hover .shadow {
+    opacity: 0.15;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #27272a;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #a1a1aa;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.625rem;
+  line-height: 1.5;
+}
+
+.dot {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--boxy-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .link .tile {
+    transform: none;
+  }
+
+  .tile,
+  .highlight,
+  .rim,
+  .glyph,
+  .brand,
+  .shadow {
+    transition: none;
+  }
+}
