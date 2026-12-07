@@ -76,12 +76,12 @@ export interface JournalArticle {
   slug: string;
   title: string;
   excerpt: string;
+  documentUrl: string;
   category: JournalCategory;
   status: string;
   statusNote: string;
   contribution: string;
   tags: string[];
-  visual: "product" | "research" | "network";
   sections: JournalSection[];
   achievement?: {
     title: string;
@@ -100,12 +100,6 @@ export interface SpotifyTrack {
   album?: string;
   albumImageUrl?: string;
   songUrl?: string;
-}
-
-export interface ContactFormPayload {
-  name: string;
-  email: string;
-  message: string;
 }
 
 export interface SiteContent {
@@ -149,11 +143,6 @@ export interface OfferCarouselProps {
   className?: string;
 }
 
-export interface Web3FormsResponse {
-  success?: boolean;
-  message?: string;
-}
-
 export interface HeroSectionProps {
   ready?: boolean;
 }
@@ -168,6 +157,10 @@ export type PixelGlyphMap = Readonly<Record<string, readonly string[]>>;
 export interface PixelHeadlineProps {
   text: string;
   accentAfter?: string;
+  /** Word to mute independently of the accent split; defaults to accentAfter. */
+  mutedWord?: string;
+  /** Optional muted-word color override; defaults to the Home headline color. */
+  mutedClassName?: string;
   active?: boolean;
   className?: string;
 }

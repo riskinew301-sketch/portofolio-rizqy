@@ -1,0 +1,60 @@
+/* All selectors are namespaced; importing this component cannot restyle pages. */
+.orbit-card {
+  isolation: isolate;
+  transition: border-color 180ms ease;
+}
+
+.orbit-card:is(:hover, :focus-visible, :focus-within),
+.orbit-card[data-orbit-mode="auto"][data-orbit-motion="on"] {
+  border-color: var(--orbit-color);
+}
+
+.orbit-card:focus-visible {
+  outline: 2px solid var(--orbit-color);
+  outline-offset: 4px;
+}
+
+.orbit-card__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: none;
+  border-radius: 50%;
+  background-color: var(--orbit-color);
+  box-shadow: 0 0 6px var(--orbit-color);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Engines without motion-path support keep the same readable, bordered card. */
+@supports (offset-path: inset(0 round 10px)) {
+  .orbit-card__dot {
+    display: block;
+    offset-path: inset(0 round 10px);
+    offset-anchor: center;
+    offset-rotate: 0deg;
+    animation: orbit-card-travel 4.2s linear infinite paused;
+  }
+
+  .orbit-card[data-orbit-motion="on"]:is(:hover, :focus-visible, :focus-within) > .orbit-card__dot,
+  .orbit-card[data-orbit-motion="on"][data-orbit-mode="auto"] > .orbit-card__dot {
+    opacity: 1;
+    animation-play-state: running;
+  }
+}
+
+.orbit-card[data-orbit-motion="off"] > .orbit-card__dot {
+  animation: none;
+}
+
+/* Keep the scroll path quiet; hover orbit resumes shortly after scrolling stops. */
+[data-journal-scrolling="true"] .orbit-card__dot {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-card {
+    transition: none;
+  }
+}

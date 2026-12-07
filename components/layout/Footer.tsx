@@ -1,13 +1,9 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Radio, Mail } from "lucide-react";
-import {
-  GithubIcon,
-  LinkedinIcon,
-  InstagramIcon,
-} from "@/components/ui/BrandIcons";
+import { Radio } from "lucide-react";
 import { siteContent } from "@/data/content";
+import { SocialHighlightCards, type SocialHighlightLink } from "@/components/ui/microkit-social-highlight-cards";
 
 /* ─── Lanyard API Response Types ─── */
 interface LanyardSpotify {
@@ -68,6 +64,33 @@ const equalizerKeyframes = `
 `;
 
 const DISCORD_ID = process.env.NEXT_PUBLIC_DISCORD_ID;
+
+const footerSocialLinks: SocialHighlightLink[] = [
+  {
+    label: `Email ${siteContent.profile.name}`,
+    href: `mailto:${siteContent.profile.email}`,
+    highlight: "#00ff00",
+    icon: "email",
+  },
+  {
+    label: `${siteContent.profile.name} di GitHub`,
+    href: siteContent.profile.github,
+    highlight: "#f4f4f5",
+    icon: "github",
+  },
+  {
+    label: `${siteContent.profile.name} di LinkedIn`,
+    href: siteContent.profile.linkedin,
+    highlight: "#0a66c2",
+    icon: "linkedin",
+  },
+  {
+    label: `${siteContent.profile.name} di Instagram`,
+    href: siteContent.profile.instagram,
+    highlight: "#e4405f",
+    icon: "instagram",
+  },
+];
 
 /**
  * Footer — Streetwear / Industrial Aesthetic
@@ -161,7 +184,7 @@ export const Footer: React.FC = () => {
           {/* Identity */}
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon font-bold">
-              <span>// RIZQY NAUFAL PRADANA</span>
+              <span>{"// RIZQY NAUFAL PRADANA"}</span>
             </div>
             <p className="font-mono text-xs text-zinc-500 uppercase tracking-wider">
               SOFTWARE &amp; NETWORK ENGINEER // AI-ASSISTED ENGINEERING // GOOGLE STUDENT AMBASSADOR 2026
@@ -311,46 +334,7 @@ export const Footer: React.FC = () => {
 
         {/* ── BOTTOM FOOTER ROW: Social Links & Copyright ── */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
-          <div className="flex items-center gap-3">
-            <a
-              href={`mailto:${siteContent.profile.email}`}
-              className="flex size-11 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
-              aria-label="Email"
-              title={`Email: ${siteContent.profile.email}`}
-            >
-              <Mail className="w-4 h-4" />
-            </a>
-            <a
-              href={siteContent.profile.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-11 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
-              aria-label="GitHub Repository"
-              title="GitHub"
-            >
-              <GithubIcon className="w-4 h-4" />
-            </a>
-            <a
-              href={siteContent.profile.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-11 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
-              aria-label="LinkedIn Profile"
-              title="LinkedIn"
-            >
-              <LinkedinIcon className="w-4 h-4" />
-            </a>
-            <a
-              href={siteContent.profile.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-11 items-center justify-center border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-neon hover:text-neon transition-colors sharp-card"
-              aria-label="Instagram Profile"
-              title="Instagram"
-            >
-              <InstagramIcon className="w-4 h-4" />
-            </a>
-          </div>
+          <SocialHighlightCards links={footerSocialLinks} />
 
           <div className="text-center sm:text-right text-zinc-500">
             <span>&copy; {new Date().getFullYear()} RIZQY NAUFAL PRADANA. </span>

@@ -1,7 +1,7 @@
 import { pixelGlyphs } from "@/data/pixel-font";
 import type { PixelHeadlinePixel, PixelHeadlineWord } from "@/types";
 
-export function createPixelWords(text: string, accentAfter?: string): PixelHeadlineWord[] {
+export function createPixelWords(text: string, accentAfter?: string, mutedWord = accentAfter): PixelHeadlineWord[] {
   const separatorIndex = accentAfter ? text.indexOf(accentAfter) : -1;
   const accentStart = separatorIndex < 0 ? Infinity : separatorIndex + (accentAfter?.length ?? 0);
 
@@ -25,7 +25,7 @@ export function createPixelWords(text: string, accentAfter?: string): PixelHeadl
       width: Math.max(offset - 1, 1),
       pixels,
       accent: (match.index ?? 0) >= accentStart,
-      muted: word === accentAfter,
+      muted: word === mutedWord,
     };
   });
 }

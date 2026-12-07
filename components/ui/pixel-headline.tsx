@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 import type { PixelHeadlineProps, PixelHeadlineRuntimeWord } from "@/types";
 
 // Original adaptation of the public Pixel Headline preview, using GSAP.
-export function PixelHeadline({ text, accentAfter, active = true, className }: PixelHeadlineProps) {
+export function PixelHeadline({ text, accentAfter, mutedWord, mutedClassName, active = true, className }: PixelHeadlineProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const words = useMemo(() => createPixelWords(text, accentAfter), [text, accentAfter]);
+  const words = useMemo(() => createPixelWords(text, accentAfter, mutedWord), [text, accentAfter, mutedWord]);
 
   useEffect(() => {
     const heading = headingRef.current;
@@ -166,7 +166,7 @@ export function PixelHeadline({ text, accentAfter, active = true, className }: P
       <span aria-hidden="true" className="flex flex-wrap items-start justify-start gap-x-[0.6em]">
         {words.map((word, wordIndex) => (
           <span key={`${word.text}-${wordIndex}`} data-pixel-accent={word.accent ? "" : undefined}
-            className={cn("inline-flex h-[1.25em] shrink-0 items-center", word.accent && "text-neon", word.muted && "text-zinc-500")}>
+            className={cn("inline-flex h-[1.25em] shrink-0 items-center", word.accent && "text-neon", word.muted && (mutedClassName ?? "text-zinc-500"))}>
             <svg aria-hidden="true" focusable="false" viewBox={`-0.1 -0.5 ${word.width + 0.2} 9`}
               className="block h-[0.9em] overflow-visible" style={{ width: `${(word.width + 0.2) / 10}em` }}>
               {word.pixels.map((pixel, index) => (

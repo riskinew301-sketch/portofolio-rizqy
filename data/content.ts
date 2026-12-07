@@ -38,10 +38,6 @@ export const uiContent = {
     copy: "Salin alamat email",
     copied: "Email berhasil disalin",
     copyError: "Belum bisa menyalin. Pilih alamat email untuk menyalin manual.",
-    missingKey: "Form belum dikonfigurasi. Silakan hubungi melalui alamat email di samping.",
-    failed: "Gagal mengirim pesan. Silakan coba lagi.",
-    networkError: "Koneksi gagal atau waktu habis. Periksa jaringanmu lalu coba kembali.",
-    whitespace: "Nama dan pesan tidak boleh hanya berisi spasi.",
   },
 };
 

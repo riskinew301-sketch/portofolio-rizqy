@@ -1,0 +1,78 @@
+.container {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  width: 100%;
+  border-radius: var(--glowing-shadow-radius, 26px);
+  box-shadow: 0 0 18px 2px rgb(0 255 0 / 0.2),
+    0 0 42px rgb(0 255 0 / 0.1);
+}
+
+/* Keep the halo OUTSIDE the clipped glass pane. A masked ring prevents its
+   blurred light from turning the document body into another colored backdrop. */
+.glow {
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  container-type: size;
+  filter: blur(14px);
+  opacity: 0.75;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 10px;
+  border-radius: inherit;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+}
+
+/* Rotate a cached light field behind the fixed rounded mask, rather than
+   repainting an inherited gradient angle on every frame. The sum of the halo's
+   width and height covers its diagonal at every angle, including tall cards. */
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100cqw + 100cqh);
+  height: calc(100cqw + 100cqh);
+  background: conic-gradient(from 45deg,
+    rgb(0 255 0 / 0.08), #00ff00 18%, rgb(0 255 0 / 0.12) 35%,
+    rgb(0 255 0 / 0.04) 50%, #00ff00 70%, rgb(0 255 0 / 0.1) 86%,
+    rgb(0 255 0 / 0.08));
+  transform: translate(-50%, -50%);
+}
+
+.content {
+  position: relative;
+  border-radius: inherit;
+}
+
+/* Use the same local decision as the glass reflection and lift. Reduced motion
+   still has a visible static shadow, including before hydration or without JS. */
+.container[data-glow-motion="on"] .orbit {
+  animation: glow-orbit 4s linear infinite;
+  will-change: transform;
+}
+
+.container:focus-within .glow {
+  opacity: 1;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .container:hover .glow {
+    opacity: 1;
+  }
+}
+
+@keyframes glow-orbit {
+  from { transform: translate(-50%, -50%) rotate(0turn); }
+  to { transform: translate(-50%, -50%) rotate(1turn); }
+}

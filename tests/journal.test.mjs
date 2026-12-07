@@ -108,9 +108,22 @@ test("Filtering never mutates or reorders the source content", () => {
 
 test("Conference selection distinguishes applicants from paper submissions", () => {
   assert.equal(articles[0].achievement.title, "500 paper terpilih se-Indonesia");
-  assert.match(articles[0].achievement.description, /500 paper terpilih/u);
-  assert.match(articles[0].achievement.description, /lebih dari 2\.000 pendaftar/u);
+  assert.equal(articles[0].achievement.description, "Salah satu dari 500 paper terpilih se-Indonesia pada Konferensi Pemuda Nasional, dalam seleksi yang diikuti lebih dari 2.000 pendaftar.");
   assert.doesNotMatch(JSON.stringify(articles[0]), /2[.,]000\+? paper|25\s*%|peringkat|top 500/iu);
+});
+
+test("Each work links to the exact public document supplied by the author", () => {
+  assert.deepEqual(articles.map((article) => article.documentUrl), [
+    "https://drive.google.com/file/d/1M2l3JTTjMl3znwsTVRbYufiLzqr5SBfP/view?usp=sharing",
+    "https://drive.google.com/file/d/1NJeDjseX94QCkvAz7zk7bn-zzx0rSsss/view?usp=sharing",
+    "https://drive.google.com/file/d/1qjYQ9bnIgFTcs21_tqMIPrlKIO-S_fKc/view?usp=sharing",
+  ]);
+  for (const article of articles) {
+    const url = new URL(article.documentUrl);
+    assert.equal(url.protocol, "https:");
+    assert.equal(url.hostname, "drive.google.com");
+    assert.ok(article.excerpt.trim().split(/\s+/u).length <= 35, "Keep document summaries concise");
+  }
 });
 
 test("Research is explicitly a plan, without fabricated experiment metrics", () => {
@@ -144,5 +157,6 @@ test("Public Journal content contains no invented dates, old drafts, private pat
     assert.equal(Object.hasOwn(article, "date"), false);
     assert.equal(Object.hasOwn(article, "styleTag"), false);
     assert.equal(Object.hasOwn(article, "thumbnail"), false);
+    assert.equal(Object.hasOwn(article, "visual"), false);
   }
 });

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { siteContent, uiContent } from "@/data/content";
 import { ProjectCard } from "@/components/ui/ProjectCard";
+import { PixelHeadline } from "@/components/ui/pixel-headline";
 import { ArrowUpRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -47,9 +48,12 @@ export default function ProjectsPage() {
           </div>
 
           <div className="space-y-4">
-            <h1 className="font-mono text-4xl sm:text-5xl md:text-6xl font-black text-zinc-100 tracking-tight">
-              Projects <span className="text-zinc-600">&amp;</span> Case Studies
-            </h1>
+            <PixelHeadline
+              text="Projects & Case Studies"
+              accentAfter="&"
+              mutedClassName="text-zinc-600"
+              className="font-mono text-4xl sm:text-5xl md:text-6xl font-black text-zinc-100 tracking-tight leading-tight"
+            />
             <p className="max-w-3xl text-base sm:text-lg text-zinc-300 font-sans leading-relaxed">
               Pilihan proyek web, SaaS, dan aplikasi kolaboratif—dari kebutuhan pengguna hingga implementasi.
             </p>

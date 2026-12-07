@@ -1,21 +1,22 @@
 import type { JournalArticle } from "@/types";
 
 // Adapted from the author's papers and approved Journal drafts.
-// No publication dates, experiment results, or PDF attachments are inferred.
+// Document links were supplied and approved for public access by the author.
+// No publication dates or experiment results are inferred; PDFs are not hosted here.
 export const journalArticles: JournalArticle[] = [
   {
     slug: "gagasan-laba-pintar",
-    title: "Omzet Bukan Laba: Gagasan di Balik Laba Pintar",
+    title: "Laba Pintar: Omzet Bukan Laba",
     category: "Gagasan Produk",
     status: "Paper terpilih",
     statusNote: "Paper individu yang lolos seleksi Konferensi Pemuda Nasional. Tulisan ini berfokus pada gagasan produknya, bukan publikasi jurnal atau prosiding.",
     contribution: "Penulisan paper individu",
     tags: ["PWA", "UMKM", "Unit Economics"],
-    visual: "product",
-    excerpt: "Mengapa uang hasil penjualan belum tentu mencerminkan keuntungan? Catatan tentang dasar gagasan Laba Pintar, perhitungan biaya per produk, dan upaya membuat pemahaman keuangan lebih mudah diakses pelaku UMKM.",
+    excerpt: "Gagasan aplikasi PWA untuk membantu pelaku UMKM menghitung biaya per produk, harga pokok, dan perkiraan margin.",
+    documentUrl: "https://drive.google.com/file/d/1M2l3JTTjMl3znwsTVRbYufiLzqr5SBfP/view?usp=sharing",
     achievement: {
       title: "500 paper terpilih se-Indonesia",
-      description: "Salah satu dari 500 paper terpilih pada Konferensi Pemuda Nasional, dalam seleksi yang diikuti lebih dari 2.000 pendaftar.",
+      description: "Salah satu dari 500 paper terpilih se-Indonesia pada Konferensi Pemuda Nasional, dalam seleksi yang diikuti lebih dari 2.000 pendaftar.",
     },
     relatedProject: {
       slug: "laba-pintar",
@@ -70,14 +71,14 @@ export const journalArticles: JournalArticle[] = [
   },
   {
     slug: "rancangan-mobilenetv3-clahe-daun-jagung",
-    title: "Merancang Klasifikasi Penyakit Daun Jagung dengan MobileNetV3 dan CLAHE",
+    title: "Rancangan Riset MobileNetV3 + CLAHE",
     category: "Riset",
     status: "Rancangan penelitian",
     statusNote: "Masih tahap rancangan. Belum menyajikan hasil eksperimen atau angka performa model; pengembangan metode di bawah merupakan rencana yang perlu diuji.",
     contribution: "Penyusunan rancangan penelitian individu",
     tags: ["Computer Vision", "MobileNetV3", "CLAHE"],
-    visual: "research",
-    excerpt: "Rancangan penelitian untuk mengeksplorasi klasifikasi citra daun jagung menggunakan MobileNetV3 dan prapemrosesan CLAHE. Fokusnya adalah masalah citra lapangan, alasan pemilihan metode, dan rencana evaluasi, bukan hasil model yang sudah selesai.",
+    excerpt: "Rancangan klasifikasi penyakit daun jagung menggunakan MobileNetV3 dan prapemrosesan CLAHE. Masih tahap perencanaan, belum ada hasil eksperimen.",
+    documentUrl: "https://drive.google.com/file/d/1NJeDjseX94QCkvAz7zk7bn-zzx0rSsss/view?usp=sharing",
     sections: [
       {
         id: "citra-di-lapangan",
@@ -128,14 +129,14 @@ export const journalArticles: JournalArticle[] = [
   },
   {
     slug: "simulasi-segmentasi-jaringan-vlan",
-    title: "Memahami Segmentasi Jaringan melalui Simulasi VLAN",
+    title: "Simulasi Segmentasi Jaringan VLAN",
     category: "Catatan Teknis",
     status: "Simulasi dijalankan",
     statusNote: "Simulasi individu telah dijalankan menggunakan Cisco Packet Tracer. Hasil yang dibahas berasal dari laporan simulasi, bukan pengujian perangkat fisik.",
     contribution: "Pengerjaan simulasi dan laporan individu",
     tags: ["Networking", "VLAN", "Packet Tracer"],
-    visual: "network",
-    excerpt: "Catatan dari simulasi konektivitas dasar dan pemisahan perangkat menggunakan VLAN 10 dan VLAN 20. Membahas konfigurasi, hasil ping yang didokumentasikan, serta batas kesimpulan yang dapat diambil dari percobaan tersebut.",
+    excerpt: "Simulasi VLAN 10 dan VLAN 20 di Cisco Packet Tracer untuk mempelajari segmentasi jaringan dan perubahan konektivitas melalui pengujian ping.",
+    documentUrl: "https://drive.google.com/file/d/1qjYQ9bnIgFTcs21_tqMIPrlKIO-S_fKc/view?usp=sharing",
     sections: [
       {
         id: "jaringan-fisik-dan-logis",

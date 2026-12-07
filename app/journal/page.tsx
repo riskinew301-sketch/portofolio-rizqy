@@ -9,10 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function JournalPage() {
-  return (
-    <JournalArchive
-      articles={siteContent.journalArticles}
-      author={siteContent.profile.name}
-    />
-  );
+  return <JournalArchive articles={siteContent.journalArticles} />;
 }

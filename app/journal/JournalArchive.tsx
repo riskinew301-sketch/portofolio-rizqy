@@ -1,22 +1,19 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Award, BookOpen, Clock, Search } from "lucide-react";
+import { ArrowUpRight, BookOpen, Search } from "lucide-react";
 import type { JournalArticle } from "@/types";
-import { filterJournalArticles, getJournalReadTime } from "@/lib/journal";
+import { filterJournalArticles } from "@/lib/journal";
 import { useHydrated } from "@/lib/use-hydrated";
-import { JournalReader } from "./JournalReader";
-import { JournalVisual } from "./JournalVisual";
-import styles from "./journal.module.css";
+import { PixelHeadline } from "@/components/ui/pixel-headline";
+import { JournalDocumentCard } from "./JournalDocumentCard";
 
-export function JournalArchive({ articles, author }: { articles: JournalArticle[]; author: string }) {
+export function JournalArchive({ articles }: { articles: JournalArticle[] }) {
   const hydrated = useHydrated();
+  const archiveRef = useRef<HTMLDivElement>(null);
   const [category, setCategory] = useState("Semua");
   const [query, setQuery] = useState("");
-  const [activeArticle, setActiveArticle] = useState<JournalArticle | null>(null);
-  const openerRef = useRef<HTMLButtonElement>(null);
-  const closeReader = useCallback(() => setActiveArticle(null), []);
   const categories = ["Semua", ...new Set(articles.map((article) => article.category))];
   const filteredArticles = filterJournalArticles(articles, category, query);
   const hasFilters = Boolean(query) || category !== "Semua";
@@ -25,17 +22,46 @@ export function JournalArchive({ articles, author }: { articles: JournalArticle[
     setCategory("Semua");
   };
 
+  useEffect(() => {
+    const archive = archiveRef.current;
+    if (!archive) return;
+
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+    const handleScroll = () => {
+      if (archive.dataset.journalScrolling !== "true") {
+        archive.dataset.journalScrolling = "true";
+      }
+
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        archive.removeAttribute("data-journal-scrolling");
+        idleTimer = undefined;
+      }, 180);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (idleTimer) clearTimeout(idleTimer);
+      archive.removeAttribute("data-journal-scrolling");
+    };
+  }, []);
+
   return (
-    <div className="w-full min-h-screen border-b border-zinc-800 bg-zinc-950 px-4 py-14 text-zinc-100 sm:px-6 sm:py-20 lg:py-24">
+    <div ref={archiveRef} className="w-full min-h-screen border-b border-zinc-800 bg-zinc-950 px-4 py-14 text-zinc-100 sm:px-6 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-6xl space-y-8 sm:space-y-10 lg:space-y-12">
         <header className="space-y-4 border-b border-zinc-800 pb-6 sm:pb-8">
           <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon">
             <span aria-hidden="true" className="size-2 rounded-full bg-neon" />
             Journal <span className="text-zinc-600">/</span> {String(articles.length).padStart(2, "0")} catatan
           </p>
-          <h1 className="font-mono text-4xl font-black tracking-tight sm:text-5xl md:text-6xl">Catatan <span className="text-zinc-600">&amp;</span> <span className="text-neon">Eksplorasi</span></h1>
-          <p className="max-w-3xl text-base leading-relaxed text-zinc-300 sm:text-lg">Catatan tentang membangun produk, mengeksplorasi teknologi, dan merumuskan ide penelitian.</p>
-          <p className="max-w-3xl text-sm leading-relaxed text-zinc-400">Berangkat dari paper dan studi individu. Setiap tulisan menyertakan konteks serta status pengerjaannya.</p>
+          <PixelHeadline
+            text="Catatan & Eksplorasi"
+            accentAfter="&"
+            mutedClassName="text-zinc-600"
+            className="font-mono text-4xl sm:text-5xl md:text-6xl font-black text-zinc-100 tracking-tight leading-tight"
+          />
+          <p className="max-w-3xl text-base leading-relaxed text-zinc-400 sm:text-lg">Karya individu tentang gagasan produk, rancangan riset, dan simulasi jaringan. Ringkasan singkat dengan akses langsung ke dokumen sumber.</p>
         </header>
 
         <section aria-label="Pencarian dan filter catatan" className="space-y-3">
@@ -94,73 +120,15 @@ export function JournalArchive({ articles, author }: { articles: JournalArticle[
           </div>
         </section>
 
-        <div id="journal-results" className="grid grid-cols-1 gap-5 md:grid-cols-2 sm:gap-8">
-          {filteredArticles.map((article) => {
-            const featured = Boolean(article.achievement);
-            return (
-              <article
-                key={article.slug}
-                data-journal-slug={article.slug}
-                aria-labelledby={`article-title-${article.slug}`}
-                className={`${styles.card} flex h-full min-w-0 flex-col rounded-3xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6 ${featured ? "md:col-span-2 md:grid md:grid-cols-2 md:items-center md:gap-7 lg:gap-10" : ""}`}
-              >
-                <div className={featured ? "md:order-2" : ""}>
-                  <JournalVisual kind={article.visual} />
-                </div>
-                <div className={`flex min-w-0 flex-1 flex-col pt-5 ${featured ? "md:order-1 md:py-1" : ""}`}>
-                  <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px]">
-                    <span className="font-semibold uppercase tracking-widest text-neon">{article.category}</span>
-                    <span className="inline-flex items-center gap-1.5 text-zinc-400">
-                      <Clock aria-hidden="true" className="size-3.5" />
-                      {getJournalReadTime(article)}
-                    </span>
-                  </div>
-                  <h2 id={`article-title-${article.slug}`} className={`${styles.title} font-mono text-xl font-bold leading-snug tracking-tight text-zinc-100 ${featured ? "lg:text-3xl" : "sm:text-2xl"}`}>
-                    <button
-                      type="button"
-                      disabled={!hydrated}
-                      aria-haspopup="dialog"
-                      onClick={(event) => {
-                        openerRef.current = event.currentTarget;
-                        setActiveArticle(article);
-                      }}
-                      className={`${styles.openButton} text-left disabled:cursor-wait`}
-                    >
-                      {article.title}
-                    </button>
-                  </h2>
-                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-zinc-400 sm:text-base">{article.excerpt}</p>
-                  {article.achievement && (
-                    <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-neon/20 bg-neon/5 p-3">
-                      <Award aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-neon" />
-                      <div className="space-y-1">
-                        <p className="text-xs font-semibold text-neon sm:text-sm">{article.achievement.title}</p>
-                        <p className="text-xs leading-relaxed text-zinc-400">{article.achievement.description}</p>
-                      </div>
-                    </div>
-                  )}
-                  <div className="mt-5 flex flex-wrap gap-1.5">
-                    {article.tags.map((tag) => (
-                      <span key={tag} className="rounded-full border border-zinc-700/70 bg-zinc-950/60 px-2.5 py-1 font-mono text-[10px] text-zinc-300">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-auto pt-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-3">
-                      <span className="font-mono text-[11px] text-zinc-400">{article.status}</span>
-                      <span aria-hidden="true" className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs font-semibold text-neon">
-                        Baca catatan
-                        <ArrowUpRight className={`${styles.arrow} size-4 shrink-0`} />
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-          {!filteredArticles.length && (
-            <div className="col-span-full rounded-3xl border border-dashed border-zinc-700 bg-zinc-900/40 px-5 py-12 text-center">
+        <div id="journal-results">
+          {filteredArticles.length ? (
+            <section aria-label="Daftar dokumen" className="space-y-4">
+              {filteredArticles.map((article) => (
+                <JournalDocumentCard key={article.slug} article={article} />
+              ))}
+            </section>
+          ) : (
+            <div className="rounded-3xl border border-dashed border-zinc-700 bg-zinc-900/40 px-5 py-12 text-center">
               <BookOpen aria-hidden="true" className="mx-auto mb-3 size-6 text-zinc-500" />
               <p className="text-zinc-300">Belum ada catatan yang cocok.</p>
               <p className="mt-2 text-sm text-zinc-400">Coba kata kunci lain atau tampilkan semua kategori.</p>
@@ -181,7 +149,6 @@ export function JournalArchive({ articles, author }: { articles: JournalArticle[
         </aside>
       </div>
 
-      <JournalReader article={activeArticle} author={author} returnFocusRef={openerRef} onDismiss={closeReader} />
     </div>
   );
 }

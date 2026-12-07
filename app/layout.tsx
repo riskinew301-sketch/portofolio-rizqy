@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { PageTransition } from "@/components/layout/PageTransition";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
 import { uiContent } from "@/data/content";
@@ -35,7 +36,9 @@ export default function RootLayout({
         </a>
         <SmoothScrollProvider>
           <Navbar />
-          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 w-full">{children}</main>
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 w-full">
+            <PageTransition>{children}</PageTransition>
+          </main>
           <Footer />
           <ScrollToTop />
         </SmoothScrollProvider>

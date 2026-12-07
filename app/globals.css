@@ -1,5 +1,51 @@
 @import "tailwindcss";
 
+@keyframes orbit-card-travel {
+  to { offset-distance: 100%; }
+}
+
+@keyframes page-route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3.5rem, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-route-enter {
+  animation: page-route-enter 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: center top;
+  will-change: opacity, transform;
+}
+
+@keyframes page-transition-curtain-up {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -100%, 0); }
+}
+
+.page-transition-curtain {
+  position: fixed;
+  z-index: 40;
+  inset: 4rem 0 0;
+  pointer-events: none;
+  background: #09090b;
+  animation: page-transition-curtain-up 720ms cubic-bezier(0.76, 0, 0.24, 1) both;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-route-enter {
+    animation: none;
+  }
+
+  .page-transition-curtain {
+    display: none;
+  }
+}
+
 html {
   scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
@@ -17,6 +63,8 @@ html {
   --color-foreground: var(--foreground);
   --color-neon: #00FF00;
   /* shadcn-compatible tokens (dark zinc + neon green) */
+  --color-card: #18181b;
+  --color-card-foreground: #f4f4f5;
   --color-primary: #00FF00;
   --color-primary-foreground: #09090b;
   --color-secondary: #27272a;
